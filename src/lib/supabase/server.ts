@@ -77,7 +77,12 @@ export async function createAdminClient(): Promise<DatabaseClient> {
 
 /** Server-side reads of public data. Uses service role when configured (no cookie overhead). */
 export async function createPublicDataClient(): Promise<DatabaseClient> {
-  if (isMockMode()) return createMockServerClientFromCookies()
+  // Public reads must stay cookie-free so unstable_cache routes such as / and /map keep working.
+  if (isMockMode()) {
+    return createMockServerClient({
+      getToken: () => null,
+    })
+  }
   const serviceClient = getServiceRoleClient()
   if (serviceClient) return serviceClient
   return createClient()

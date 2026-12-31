@@ -1,8 +1,8 @@
 # Artist self-registration setup
 
-This working copy adds artist sign-up from the Artists section only. New profiles stay hidden until a super admin approves them. Sign-up requires at least 5 artworks.
+Artists can create their own profile from the Artists section. New profiles stay hidden until a super admin approves them. Sign-up requires at least 5 artworks.
 
-Do not deploy this copy. Port the feature commits to the original Art Radar repo when you are ready.
+Do not run the SQL against production until you are ready to go live. Do not merge or deploy until the steps below are done.
 
 ## 1. Supabase SQL
 
@@ -26,7 +26,7 @@ That migration:
 - Blocks a self-registered artist from deleting artworks if fewer than 5 would remain
 - Lets artists upload artwork images under `artist-images/artist-artworks/<artist-id>/`
 
-Keep the existing `artist-images` bucket from `supabase/storage-setup.sql`.
+Keep the existing `artist-images` bucket from `supabase/storage-setup.sql`. If that bucket is missing, run `supabase/storage-setup.sql` first so the storage policies in the migration have a bucket to attach to.
 
 If you already ran an earlier version of this file, run it again. The script is safe to re-run.
 
@@ -39,7 +39,7 @@ In Authentication → Providers → Email:
 
 No new Auth provider is required.
 
-## 3. Vercel / environment variables
+## 3. Environment variables
 
 Use the existing project variables. Required for this feature:
 
@@ -81,9 +81,11 @@ Open `/artists` → **Create your artist profile**. Upload at least 5 artworks. 
 
 Approved sample gallery: `/artists/ayman-zedani`.
 
-## 5. After deploy (original site)
+## 5. Go-live
 
-1. Run the SQL migration.
-2. Confirm `SUPABASE_SERVICE_ROLE_KEY` is set on Vercel.
-3. Confirm Email auth allows new users.
-4. Submit a test profile from `/artists/join` with at least 5 artworks and approve it in `/admin`.
+1. Run `supabase/artist-self-registration.sql` in the Supabase SQL Editor.
+2. If the `artist-images` bucket is missing, create it (and its public-read policies) from `supabase/storage-setup.sql`.
+3. Enable email sign-up in Supabase Auth.
+4. Confirm `SUPABASE_SERVICE_ROLE_KEY` is set on the host.
+5. Merge this pull request.
+6. Submit a test profile from `/artists/join` with at least 5 artworks and approve it in Super Admin → Artists.
