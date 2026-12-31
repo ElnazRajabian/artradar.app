@@ -1,0 +1,21 @@
+.taste-app {
+  --taste-cream: #ece3d5;
+  --taste-orange: #f34b21;
+  --taste-ink: #2a2420;
+  background: var(--taste-cream);
+  color: var(--taste-ink);
+  font-family: var(--font-dm-sans), 'DM Sans', sans-serif;
+  min-height: calc(100dvh - 4rem);
+}
+
+.taste-app h1,
+.taste-app h2,
+.taste-app h3,
+.taste-app .taste-heading {
+  font-family: var(--font-league-spartan), 'League Spartan', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.taste-app a {
+  color: inherit;
+}

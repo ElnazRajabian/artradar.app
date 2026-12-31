@@ -10,6 +10,7 @@ import {
   DocumentText,
   Map1,
   MessageTime,
+  Heart,
   type Icon,
 } from 'iconsax-react'
 import { GALLERY_TYPES } from '@/lib/utils'
@@ -32,6 +33,7 @@ const TOP_ROUTES = [
   { href: '/events', label: 'Events', icon: Calendar },
   { href: '/events?event_type=workshop', label: 'Workshops', icon: Brush },
   { href: '/artists', label: 'Artists', icon: Profile2User },
+  { href: '/taste', label: 'Find your art taste', icon: Heart },
   { href: '/news', label: 'News', icon: DocumentText },
   { href: '/map', label: 'Map', icon: Map1 },
   { href: '/timeline', label: 'Timeline', icon: MessageTime },

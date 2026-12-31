@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { Menu, X, Building2, Calendar, Brush, User, Newspaper, MapPin, ChevronDown, Info, Mail, Handshake } from 'lucide-react'
+import { Menu, X, Building2, Calendar, Brush, User, Newspaper, MapPin, ChevronDown, Info, Mail, Handshake, Heart } from 'lucide-react'
 import { cn, GALLERY_TYPES } from '@/lib/utils'
 import { Logo } from '@/components/brand/Logo'
 
@@ -11,6 +11,7 @@ const NAV_LINKS = [
   { href: '/events', label: 'Events', icon: Calendar },
   { href: '/events?event_type=workshop', label: 'Workshops', icon: Brush },
   { href: '/artists', label: 'Artists', icon: User },
+  { href: '/taste', label: 'Taste', icon: Heart },
   { href: '/news', label: 'News', icon: Newspaper },
   { href: '/map', label: 'Map', icon: MapPin },
 ]

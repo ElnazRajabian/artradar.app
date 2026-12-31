@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Suspense } from 'react'
 import './globals.css'
 import dynamic from 'next/dynamic'
@@ -9,11 +9,19 @@ import Script from 'next/script'
 import { cn } from '@/lib/utils'
 import { notoSerif } from '@/lib/fonts'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, organizationSchema, websiteSchema } from '@/lib/seo'
+import { ServiceWorkerRegister } from '@/components/pwa/ServiceWorkerRegister'
 
 const WhatsAppShortcut = dynamic(
   () => import('@/components/whatsapp/WhatsAppShortcut').then((m) => ({ default: m.WhatsAppShortcut })),
   { ssr: false }
 )
+
+export const viewport: Viewport = {
+  themeColor: '#F34B21',
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -39,8 +47,20 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
   robots: { index: true, follow: true },
   icons: {
-    icon: [{ url: '/logo.png', type: 'image/png' }],
-    apple: [{ url: '/logo.png', type: 'image/png' }],
+    icon: [
+      { url: '/logo.png', type: 'image/png' },
+      { url: '/icons/favicon-32.png', sizes: '32x32', type: 'image/png' },
+    ],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    title: 'Art Radar',
+    statusBarStyle: 'default',
+  },
+  other: {
+    'mobile-web-app-capable': 'yes',
   },
   ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION && {
     verification: {
@@ -56,10 +76,6 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={cn('light font-sans', notoSerif.variable)} suppressHydrationWarning>
-      <head>
-        <link rel="icon" href="/logo.png" type="image/png" />
-        <link rel="apple-touch-icon" href="/logo.png" />
-      </head>
       <body className="min-h-screen flex flex-col bg-background text-foreground overflow-x-hidden">
         {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && (
           <>
@@ -89,6 +105,7 @@ export default function RootLayout({
         </main>
         <Footer />
         <WhatsAppShortcut />
+        <ServiceWorkerRegister />
       </body>
     </html>
   )
