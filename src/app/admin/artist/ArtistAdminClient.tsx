@@ -61,8 +61,15 @@ export function ArtistAdminClient({ artist }: Props) {
         <div className="flex flex-wrap gap-2">
           {artist.is_verified && <Badge variant="verified"><CheckCircle size={11} /> Verified</Badge>}
           {artist.pro_subscription_active && <Badge variant="pro">PRO</Badge>}
+          {artist.approval_status === 'pending' && <Badge variant="gold">Pending review</Badge>}
         </div>
       </div>
+
+      {artist.approval_status === 'pending' && (
+        <div className="mb-4 px-4 py-3 rounded border border-gold-200 bg-gold-50 text-sm text-ink-700">
+          Your profile is waiting for admin approval and is not public yet.
+        </div>
+      )}
 
       {message && (
         <div className={`mb-4 px-4 py-2 rounded text-sm ${message.startsWith('Error') ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-green-50 text-green-700 border border-green-200'}`}>
