@@ -9,6 +9,7 @@ import {
   MOCK_PENDING_ARTIST_PASSWORD,
   MOCK_PENDING_ARTIST_USER_ID,
   SEED_ARTISTS,
+  SEED_ARTWORKS,
   SEED_PROFILES,
 } from './seed'
 
@@ -42,6 +43,7 @@ function emptyTables(): Record<string, Record<string, unknown>[]> {
     gallery_areas: [],
     special_events: [],
     crm_leads: [],
+    artist_artworks: SEED_ARTWORKS.map((row) => ({ ...row })),
   }
 }
 
@@ -75,7 +77,14 @@ export function readStore(): MockStore {
     return {
       ...createSeedStore(),
       ...parsed,
-      tables: { ...emptyTables(), ...(parsed.tables || {}) },
+      tables: {
+        ...emptyTables(),
+        ...(parsed.tables || {}),
+        artist_artworks:
+          parsed.tables?.artist_artworks && parsed.tables.artist_artworks.length > 0
+            ? parsed.tables.artist_artworks
+            : emptyTables().artist_artworks,
+      },
     }
   } catch {
     const seed = createSeedStore()

@@ -20,7 +20,7 @@ export default async function SuperAdminPage() {
     redirect('/admin')
   }
 
-  const [galleriesRes, artistsRes, eventsRes, newsRes, collaborationsRes, subscribersRes, galleryArtistsRes, eventArtistsRes, galleryAreasRes, specialEventFlags, crmLeadsRes] = await Promise.all([
+  const [galleriesRes, artistsRes, eventsRes, newsRes, collaborationsRes, subscribersRes, galleryArtistsRes, eventArtistsRes, galleryAreasRes, specialEventFlags, crmLeadsRes, artworksRes] = await Promise.all([
     supabase.from('galleries').select('*').order('name'),
     supabase.from('artists').select('*').order('name'),
     supabase.from('events').select('*, gallery:galleries(name)').order('start_date', { ascending: false }),
@@ -32,6 +32,7 @@ export default async function SuperAdminPage() {
     supabase.from('gallery_areas').select('*').order('sort_order').order('label'),
     getSpecialEventFlags(),
     supabase.from('crm_leads').select('*').order('created_at', { ascending: false }).limit(200),
+    supabase.from('artist_artworks').select('*').order('sort_order'),
   ])
 
   const specialEvents = SPECIAL_EVENT_PAGES.map((event) => ({
@@ -52,6 +53,11 @@ export default async function SuperAdminPage() {
     const eid = row.event_id as string
     if (!eventArtists[eid]) eventArtists[eid] = []
     eventArtists[eid].push(row.artist_id as string)
+  }
+  const artistArtworks: Record<string, import('@/types').ArtistArtwork[]> = {}
+  for (const row of (artworksRes.data || []) as import('@/types').ArtistArtwork[]) {
+    if (!artistArtworks[row.artist_id]) artistArtworks[row.artist_id] = []
+    artistArtworks[row.artist_id].push(row)
   }
 
   type GalleryAreaRow = { id: string; value: string; label: string; sort_order: number }
@@ -90,6 +96,7 @@ export default async function SuperAdminPage() {
         galleryAreas={galleryAreasList}
         specialEvents={specialEvents}
         crmLeads={(crmLeadsRes.data || []) as import('@/types').CrmLead[]}
+        artistArtworks={artistArtworks}
       />
     </Suspense>
   )

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient, createClient } from '@/lib/supabase/server'
 import { uniqueArtistSlug, normalizeBio } from '@/lib/artists/slug'
-import { isMockMode } from '@/lib/mock/enabled'
+import { MIN_ARTWORKS, parseOptionalYear } from '@/lib/artists/artworks'
+import { saveArtistImage } from '@/lib/artists/storage'
 
 export const runtime = 'nodejs'
 
@@ -22,12 +23,38 @@ export async function POST(request: NextRequest) {
     const instagram = asString(form.get('instagram'))
     const openToCollaboration = asString(form.get('open_to_collaboration')) === 'true'
     const photo = form.get('photo')
+    const artworkCount = Number.parseInt(asString(form.get('artwork_count')) || '0', 10)
+    const artworks: { file: File; title: string; year: number | null; medium: string | null; dimensions: string | null }[] = []
+
+    for (let i = 0; i < artworkCount; i += 1) {
+      const file = form.get(`artwork_image_${i}`)
+      const title = asString(form.get(`artwork_title_${i}`))
+      if (!(file instanceof File) || file.size === 0 || !title) {
+        return NextResponse.json(
+          { error: 'Each artwork needs an image and a title.' },
+          { status: 400 }
+        )
+      }
+      artworks.push({
+        file,
+        title,
+        year: parseOptionalYear(asString(form.get(`artwork_year_${i}`))),
+        medium: asString(form.get(`artwork_medium_${i}`)) || null,
+        dimensions: asString(form.get(`artwork_dimensions_${i}`)) || null,
+      })
+    }
 
     if (!email || !password || !name) {
       return NextResponse.json({ error: 'Name, email, and password are required.' }, { status: 400 })
     }
     if (password.length < 8) {
       return NextResponse.json({ error: 'Password must be at least 8 characters.' }, { status: 400 })
+    }
+    if (artworks.length < MIN_ARTWORKS) {
+      return NextResponse.json(
+        { error: `Please upload at least ${MIN_ARTWORKS} artworks.` },
+        { status: 400 }
+      )
     }
 
     const admin = await createAdminClient()
@@ -54,7 +81,7 @@ export async function POST(request: NextRequest) {
     let profileImageUrl: string | null = null
 
     if (photo instanceof File && photo.size > 0) {
-      profileImageUrl = await saveArtistPhoto(artistId, photo)
+      profileImageUrl = await saveArtistImage({ artistId, file: photo, kind: 'profile' })
     }
 
     const { error: artistError } = await admin.from('artists').insert({
@@ -89,6 +116,33 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: profileError.message }, { status: 500 })
     }
 
+    for (let index = 0; index < artworks.length; index += 1) {
+      const artwork = artworks[index]
+      const artworkId = crypto.randomUUID()
+      const imageUrl = await saveArtistImage({
+        artistId,
+        file: artwork.file,
+        kind: 'artwork',
+        artworkId,
+      })
+      if (!imageUrl) {
+        return NextResponse.json({ error: 'Could not upload one of the artworks.' }, { status: 500 })
+      }
+      const { error: artworkError } = await admin.from('artist_artworks').insert({
+        id: artworkId,
+        artist_id: artistId,
+        title: artwork.title,
+        year: artwork.year,
+        medium: artwork.medium,
+        dimensions: artwork.dimensions,
+        image_url: imageUrl,
+        sort_order: index,
+      })
+      if (artworkError) {
+        return NextResponse.json({ error: artworkError.message }, { status: 500 })
+      }
+    }
+
     const supabase = await createClient()
     const { error: signInError } = await supabase.auth.signInWithPassword({ email, password })
     if (signInError) {
@@ -105,33 +159,4 @@ export async function POST(request: NextRequest) {
     console.error('artist register error:', error)
     return NextResponse.json({ error: 'Could not submit your profile.' }, { status: 500 })
   }
-}
-
-async function saveArtistPhoto(artistId: string, file: File): Promise<string | null> {
-  if (isMockMode()) {
-    const { mkdirSync, writeFileSync } = await import('fs')
-    const path = await import('path')
-    const ext = file.name.includes('.') ? file.name.split('.').pop() : 'jpg'
-    const filename = `${artistId}.${ext}`
-    const dir = path.join(process.cwd(), 'public', 'mock-uploads')
-    mkdirSync(dir, { recursive: true })
-    const buffer = Buffer.from(await file.arrayBuffer())
-    writeFileSync(path.join(dir, filename), buffer)
-    return `/mock-uploads/${filename}`
-  }
-
-  const admin = await createAdminClient()
-  const ext = file.name.includes('.') ? file.name.split('.').pop() : 'jpg'
-  const storagePath = `artist/${artistId}/${Date.now()}-profile.${ext}`
-  const { error } = await admin.storage.from('artist-images').upload(storagePath, file, {
-    upsert: true,
-    contentType: file.type || undefined,
-    cacheControl: '3600',
-  })
-  if (error) {
-    console.error('artist photo upload failed:', error)
-    return null
-  }
-  const { data } = admin.storage.from('artist-images').getPublicUrl(storagePath)
-  return data.publicUrl
 }

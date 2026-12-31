@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function ArtistJoinPage() {
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10 w-full min-w-0">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 w-full min-w-0">
       <ArtistJoinHeader />
       <ArtistJoinForm />
       <p className="text-center text-sm text-ink-500 mt-6">

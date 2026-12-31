@@ -1,4 +1,4 @@
-import type { AdminProfile, Artist } from '@/types'
+import type { AdminProfile, Artist, ArtistArtwork } from '@/types'
 
 export const MOCK_ADMIN_EMAIL = 'admin@artradar.local'
 export const MOCK_ADMIN_PASSWORD = 'ArtRadarAdmin1!'
@@ -216,6 +216,38 @@ export const SEED_ARTISTS: Artist[] = [
     user_id: MOCK_PENDING_ARTIST_USER_ID,
     approval_status: 'pending',
   }),
+]
+
+function artwork(
+  artistId: string,
+  index: number,
+  title: string,
+  extras: Partial<ArtistArtwork> = {}
+): ArtistArtwork {
+  return {
+    id: `${artistId.slice(0, 24)}${String(index).padStart(12, '0')}`.slice(0, 36),
+    artist_id: artistId,
+    title,
+    year: extras.year ?? 2024,
+    medium: extras.medium ?? 'Mixed media',
+    dimensions: extras.dimensions ?? '80 × 60 cm',
+    image_url: extras.image_url || `https://picsum.photos/seed/${artistId}-${index}/800/600`,
+    sort_order: index,
+    created_at: now,
+  }
+}
+
+export const SEED_ARTWORKS: ArtistArtwork[] = [
+  artwork('22222222-0004-0004-0004-000000000004', 0, 'Lattice Study', { year: 2023, medium: 'Bronze', dimensions: '45 × 30 × 20 cm' }),
+  artwork('22222222-0004-0004-0004-000000000004', 1, 'Desert Geometry', { year: 2024, medium: 'Steel', dimensions: '120 × 80 cm' }),
+  artwork('22222222-0004-0004-0004-000000000004', 2, 'Night Pattern', { year: 2022, medium: 'Ink on paper', dimensions: '70 × 50 cm' }),
+  artwork('22222222-0004-0004-0004-000000000004', 3, 'Courtyard Fragment', { year: 2025, medium: 'Installation', dimensions: 'Variable' }),
+  artwork('22222222-0004-0004-0004-000000000004', 4, 'Five Arches', { year: 2021, medium: 'Sculpture', dimensions: '90 × 40 × 40 cm' }),
+  artwork(MOCK_PENDING_ARTIST_ID, 0, 'Interior with Date Palms', { year: 2024, medium: 'Oil on canvas', dimensions: '100 × 80 cm' }),
+  artwork(MOCK_PENDING_ARTIST_ID, 1, 'Archive Room', { year: 2023, medium: 'Oil on linen', dimensions: '90 × 70 cm' }),
+  artwork(MOCK_PENDING_ARTIST_ID, 2, 'Late Afternoon', { year: 2025, medium: 'Acrylic', dimensions: '60 × 60 cm' }),
+  artwork(MOCK_PENDING_ARTIST_ID, 3, 'Family Album', { year: 2022, medium: 'Mixed media', dimensions: '50 × 40 cm' }),
+  artwork(MOCK_PENDING_ARTIST_ID, 4, 'Quiet Courtyard', { year: 2024, medium: 'Oil on canvas', dimensions: '110 × 90 cm' }),
 ]
 
 export const SEED_PROFILES: AdminProfile[] = [

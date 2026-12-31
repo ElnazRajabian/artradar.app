@@ -9,9 +9,10 @@ import { Button } from '@/components/ui/Button'
 import { Input, Textarea, Label } from '@/components/ui/Input'
 import { Badge } from '@/components/ui/Badge'
 import { getPlaceholderImage } from '@/lib/utils'
-import type { Artist } from '@/types'
+import { ArtistArtworksEditor } from './ArtistArtworksEditor'
+import type { Artist, ArtistArtwork } from '@/types'
 
-export function ArtistProfileEditor({ artist }: { artist: Artist }) {
+export function ArtistProfileEditor({ artist, artworks }: { artist: Artist; artworks: ArtistArtwork[] }) {
   const router = useRouter()
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -64,7 +65,7 @@ export function ArtistProfileEditor({ artist }: { artist: Artist }) {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
           <p className="type-eyebrow text-primary mb-2">Artists</p>
@@ -166,6 +167,8 @@ export function ArtistProfileEditor({ artist }: { artist: Artist }) {
           </form>
         </div>
       </div>
+
+      <ArtistArtworksEditor artworks={artworks} />
     </div>
   )
 }

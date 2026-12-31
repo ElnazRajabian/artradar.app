@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { ArtistProfileEditor } from './ArtistProfileEditor'
-import type { Artist } from '@/types'
+import type { Artist, ArtistArtwork } from '@/types'
 
 export const metadata: Metadata = {
   title: 'Your artist profile',
@@ -37,5 +37,11 @@ export default async function ArtistProfilePage() {
     )
   }
 
-  return <ArtistProfileEditor artist={artist as Artist} />
+  const { data: artworks } = await supabase
+    .from('artist_artworks')
+    .select('*')
+    .eq('artist_id', artist.id)
+    .order('sort_order')
+
+  return <ArtistProfileEditor artist={artist as Artist} artworks={(artworks || []) as ArtistArtwork[]} />
 }
