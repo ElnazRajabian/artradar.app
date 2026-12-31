@@ -150,11 +150,11 @@ CREATE POLICY "Artists upload own images"
   TO authenticated
   WITH CHECK (
     bucket_id = 'artist-images'
-    AND (storage.foldername(name))[1] = 'artist'
+    AND (storage.foldername(storage.objects.name))[1] = 'artist'
     AND EXISTS (
       SELECT 1 FROM public.artists
       WHERE user_id = auth.uid()
-        AND id::text = (storage.foldername(name))[2]
+        AND id::text = (storage.foldername(storage.objects.name))[2]
     )
   );
 
@@ -164,11 +164,11 @@ CREATE POLICY "Artists update own images"
   TO authenticated
   USING (
     bucket_id = 'artist-images'
-    AND (storage.foldername(name))[1] = 'artist'
+    AND (storage.foldername(storage.objects.name))[1] = 'artist'
     AND EXISTS (
       SELECT 1 FROM public.artists
       WHERE user_id = auth.uid()
-        AND id::text = (storage.foldername(name))[2]
+        AND id::text = (storage.foldername(storage.objects.name))[2]
     )
   );
 
@@ -300,11 +300,11 @@ CREATE POLICY "Artists upload own artwork images"
   TO authenticated
   WITH CHECK (
     bucket_id = 'artist-images'
-    AND (storage.foldername(name))[1] = 'artist-artworks'
+    AND (storage.foldername(storage.objects.name))[1] = 'artist-artworks'
     AND EXISTS (
       SELECT 1 FROM public.artists
       WHERE user_id = auth.uid()
-        AND id::text = (storage.foldername(name))[2]
+        AND id::text = (storage.foldername(storage.objects.name))[2]
     )
   );
 
@@ -314,11 +314,11 @@ CREATE POLICY "Artists update own artwork images"
   TO authenticated
   USING (
     bucket_id = 'artist-images'
-    AND (storage.foldername(name))[1] = 'artist-artworks'
+    AND (storage.foldername(storage.objects.name))[1] = 'artist-artworks'
     AND EXISTS (
       SELECT 1 FROM public.artists
       WHERE user_id = auth.uid()
-        AND id::text = (storage.foldername(name))[2]
+        AND id::text = (storage.foldername(storage.objects.name))[2]
     )
   );
 
@@ -328,11 +328,11 @@ CREATE POLICY "Artists delete own artwork images"
   TO authenticated
   USING (
     bucket_id = 'artist-images'
-    AND (storage.foldername(name))[1] = 'artist-artworks'
+    AND (storage.foldername(storage.objects.name))[1] = 'artist-artworks'
     AND EXISTS (
       SELECT 1 FROM public.artists
       WHERE user_id = auth.uid()
-        AND id::text = (storage.foldername(name))[2]
+        AND id::text = (storage.foldername(storage.objects.name))[2]
     )
   );
 
@@ -443,5 +443,10 @@ BEGIN
       );
   END IF;
 END $$;
+
+
+-- Trigger functions do not need to be callable through the API.
+REVOKE EXECUTE ON FUNCTION public.protect_artist_admin_fields() FROM public, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.protect_artist_artwork_minimum() FROM public, anon, authenticated;
 
 COMMIT;
