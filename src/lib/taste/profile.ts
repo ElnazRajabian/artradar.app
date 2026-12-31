@@ -59,6 +59,9 @@ export function toTasteArtworkRef(artwork: TasteArtwork): TasteArtworkRef {
     styleLabel: artwork.styleLabel,
     styleIds: artwork.styleIds,
     source: artwork.source,
+    sourceUrl: artwork.sourceUrl,
+    license: artwork.license,
+    credit: artwork.credit,
   }
 }
 
@@ -124,14 +127,7 @@ function buildTasteSummary(
   const mediumPhrase =
     topMediums.length > 0 ? ` You often paused on ${topMediums[0].label.toLowerCase()}.` : ''
 
-  const allProfiles = likedArtworks.every((artwork) => artwork.source === 'artist-profile')
-  const countPhrase = allProfiles
-    ? likedCount === 1
-      ? '1 artist'
-      : `${likedCount} artists`
-    : likedCount === 1
-      ? '1 work'
-      : `${likedCount} works`
+  const countPhrase = likedCount === 1 ? '1 work' : `${likedCount} works`
   return `You kept ${countPhrase} on your radar. Your likes lean toward ${stylePhrase}.${mediumPhrase} Keep art on your radar.`
 }
 

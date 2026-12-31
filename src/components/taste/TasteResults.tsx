@@ -7,11 +7,13 @@ import { TasteResultsActions } from './TasteActions'
 export function TasteResults({
   profile,
   shareNote,
+  sampleCollection = false,
   onShare,
   onRestart,
 }: {
   profile: TasteProfile
   shareNote: string | null
+  sampleCollection?: boolean
   onShare: () => void
   onRestart: () => void
 }) {
@@ -25,7 +27,12 @@ export function TasteResults({
     <div className="max-w-3xl mx-auto px-4 py-8 sm:py-12">
       <p className="text-xs uppercase tracking-[0.16em] text-[#F34B21] font-semibold mb-3">Your art taste</p>
       <h1 className="taste-heading text-4xl sm:text-5xl leading-tight mb-4">What stayed with you</h1>
-      <p className="text-base leading-relaxed text-[#2A2420]/85 mb-6">{profile.summary}</p>
+      <p className="text-base leading-relaxed text-[#2A2420]/85 mb-3">{profile.summary}</p>
+      {sampleCollection && (
+        <p className="text-sm text-[#2A2420]/75 mb-6">
+          Sample collection. Art Radar artists&rsquo; works are coming soon. Sample works link to their museum source, not an Art Radar profile.
+        </p>
+      )}
 
       {(profile.topStyles.length > 0 || profile.topMediums.length > 0) && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
@@ -68,9 +75,17 @@ export function TasteResults({
               <section key={artist.artistId}>
                 <div className="flex items-baseline justify-between gap-3 mb-3">
                   <h2 className="taste-heading text-2xl">{artist.artistName}</h2>
-                  <Link href={`/artists/${artist.artistSlug}`} className="text-sm text-[#F34B21] underline">
-                    Artist profile
-                  </Link>
+                  {artist.source === 'sample' ? (
+                    artist.sourceUrl ? (
+                      <a href={artist.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-[#F34B21] underline">
+                        Source
+                      </a>
+                    ) : null
+                  ) : artist.artistSlug ? (
+                    <Link href={`/artists/${artist.artistSlug}`} className="text-sm text-[#F34B21] underline">
+                      Artist profile
+                    </Link>
+                  ) : null}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {works.map((artwork) => (
@@ -82,6 +97,19 @@ export function TasteResults({
                         <p className="text-sm text-[#2A2420]/70">
                           {[artwork.year, artwork.medium].filter(Boolean).join(' · ')}
                         </p>
+                        {artwork.source === 'sample' && (
+                          <p className="text-xs text-[#2A2420]/60 mt-1">
+                            {artwork.credit} · {artwork.license}
+                            {artwork.sourceUrl ? (
+                              <>
+                                {' · '}
+                                <a href={artwork.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                                  View source
+                                </a>
+                              </>
+                            ) : null}
+                          </p>
+                        )}
                       </figcaption>
                     </figure>
                   ))}

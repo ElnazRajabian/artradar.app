@@ -199,7 +199,7 @@ export default async function HomePage({
           <div>
             <h2 className="type-h3">Find your taste</h2>
             <p className="type-small text-ink-600 mt-1">
-              Swipe through images from approved Art Radar artists and keep what stays with you.
+              Swipe a sample collection while Art Radar artists&rsquo; works are being added.
             </p>
           </div>
           <Link

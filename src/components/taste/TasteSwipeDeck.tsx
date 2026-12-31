@@ -8,10 +8,12 @@ const SWIPE_THRESHOLD = 80
 
 export function TasteSwipeDeck({
   artworks,
+  sampleCollection = false,
   onComplete,
   onBack,
 }: {
   artworks: TasteArtwork[]
+  sampleCollection?: boolean
   onComplete: (liked: TasteArtwork[], skippedIds: string[]) => void
   onBack: () => void
 }) {
@@ -122,6 +124,9 @@ export function TasteSwipeDeck({
         </p>
       </div>
       <p className="text-xs uppercase tracking-[0.16em] text-[#F34B21] font-semibold mb-2">Step 2 of 2</p>
+      {sampleCollection && (
+        <p className="text-xs uppercase tracking-wide text-[#2A2420]/70 mb-2">Sample collection · Art Radar artists&rsquo; works are coming soon</p>
+      )}
       <h1 className="taste-heading text-3xl mb-4">Does this work stay with you?</h1>
 
       <div className="relative mx-auto h-[min(62dvh,520px)] w-full touch-none select-none">
