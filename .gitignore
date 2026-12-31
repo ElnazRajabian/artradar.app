@@ -35,6 +35,10 @@ yarn-error.log*
 # supabase CLI cache
 supabase/.temp/
 
+# local mock store and uploads
+.mock-data/
+/public/mock-uploads/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { Suspense } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import { SuperAdminClient } from './SuperAdminClient'
 import { SPECIAL_EVENT_PAGES, getSpecialEventFlags } from '@/lib/special-events'
@@ -76,18 +77,20 @@ export default async function SuperAdminPage() {
   }))
 
   return (
-    <SuperAdminClient
-      galleries={galleriesRes.data || []}
-      artists={artistsRes.data || []}
-      events={eventsRes.data || []}
-      news={newsRes.data || []}
-      collaborations={collaborationsList}
-      subscribers={subscribersRes.data || []}
-      galleryArtists={galleryArtists}
-      eventArtists={eventArtists}
-      galleryAreas={galleryAreasList}
-      specialEvents={specialEvents}
-      crmLeads={(crmLeadsRes.data || []) as import('@/types').CrmLead[]}
-    />
+    <Suspense fallback={<div className="max-w-6xl mx-auto px-4 py-10 text-ink-500">Loading...</div>}>
+      <SuperAdminClient
+        galleries={galleriesRes.data || []}
+        artists={artistsRes.data || []}
+        events={eventsRes.data || []}
+        news={newsRes.data || []}
+        collaborations={collaborationsList}
+        subscribers={subscribersRes.data || []}
+        galleryArtists={galleryArtists}
+        eventArtists={eventArtists}
+        galleryAreas={galleryAreasList}
+        specialEvents={specialEvents}
+        crmLeads={(crmLeadsRes.data || []) as import('@/types').CrmLead[]}
+      />
+    </Suspense>
   )
 }

@@ -75,6 +75,15 @@ export default async function AdminDashboard() {
 
   const links = roleLinks[profile.role as keyof typeof roleLinks] || []
 
+  let pendingArtistCount = 0
+  if (profile.role === 'super_admin') {
+    const { data: pendingArtists } = await supabase
+      .from('artists')
+      .select('id')
+      .eq('approval_status', 'pending')
+    pendingArtistCount = pendingArtists?.length || 0
+  }
+
   return (
     <div className="max-w-3xl mx-auto px-4 py-10">
       <div className="mb-8">
@@ -84,6 +93,17 @@ export default async function AdminDashboard() {
           <span className="capitalize">{profile.role.replace('_', ' ')}</span>
         </p>
       </div>
+
+      {profile.role === 'super_admin' && pendingArtistCount > 0 && (
+        <Link href="/admin/super?tab=artists" className="block mb-6">
+          <div className="bg-gold-50 border border-gold-200 rounded-lg p-4">
+            <p className="font-medium text-ink-900">
+              {pendingArtistCount} artist {pendingArtistCount === 1 ? 'profile' : 'profiles'} waiting for approval
+            </p>
+            <p className="text-sm text-ink-600 mt-1">Review self-submitted artist profiles before they appear publicly.</p>
+          </div>
+        </Link>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
         {links.map(({ href, icon: Icon, label, desc }) => (

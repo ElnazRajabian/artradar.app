@@ -1,6 +1,8 @@
 import { createServerClient } from '@supabase/ssr'
 import { createClient as createSupabaseClient, type SupabaseClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
+import { isMockMode, MOCK_SESSION_COOKIE } from '@/lib/mock/enabled'
+import { createMockServerClient } from '@/lib/mock/server-client'
 
 type DatabaseClient = SupabaseClient
 
@@ -20,8 +22,25 @@ function getServiceRoleClient(): DatabaseClient | null {
   return serviceRoleClient
 }
 
+async function createMockServerClientFromCookies() {
+  const cookieStore = await cookies()
+  return createMockServerClient({
+    getToken: () => cookieStore.get(MOCK_SESSION_COOKIE)?.value || null,
+    setToken: (token) => {
+      try {
+        if (token) cookieStore.set(MOCK_SESSION_COOKIE, token, { path: '/', sameSite: 'lax' })
+        else cookieStore.set(MOCK_SESSION_COOKIE, '', { path: '/', maxAge: 0 })
+      } catch {
+        // Server Component — cookies can be set in middleware
+      }
+    },
+  })
+}
+
 /** Server client using anon key (respects RLS). Use for auth and user-scoped data. */
 export async function createClient() {
+  if (isMockMode()) return createMockServerClientFromCookies()
+
   const cookieStore = await cookies()
 
   return createServerClient(
@@ -48,6 +67,7 @@ export async function createClient() {
 
 /** Service role client (bypasses RLS). Requires SUPABASE_SERVICE_ROLE_KEY. */
 export async function createAdminClient(): Promise<DatabaseClient> {
+  if (isMockMode()) return createMockServerClientFromCookies()
   const client = getServiceRoleClient()
   if (!client) {
     throw new Error('SUPABASE_SERVICE_ROLE_KEY is required for admin operations')
@@ -57,6 +77,7 @@ export async function createAdminClient(): Promise<DatabaseClient> {
 
 /** Server-side reads of public data. Uses service role when configured (no cookie overhead). */
 export async function createPublicDataClient(): Promise<DatabaseClient> {
+  if (isMockMode()) return createMockServerClientFromCookies()
   const serviceClient = getServiceRoleClient()
   if (serviceClient) return serviceClient
   return createClient()
