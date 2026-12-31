@@ -2,6 +2,8 @@
 -- Run this in the Supabase SQL Editor after the existing schema is in place.
 -- Safe to re-run.
 
+BEGIN;
+
 -- ---------------------------------------------------------------------------
 -- Columns on the existing artists table
 -- Existing rows stay publicly visible (approval_status defaults to approved).
@@ -93,6 +95,7 @@ CREATE POLICY "Public can read approved artists"
 DROP POLICY IF EXISTS "Artists can insert own pending profile" ON artists;
 CREATE POLICY "Artists can insert own pending profile"
   ON artists FOR INSERT
+  TO authenticated
   WITH CHECK (
     user_id = auth.uid()
     AND approval_status = 'pending'
@@ -102,29 +105,40 @@ DROP POLICY IF EXISTS "Artists can manage own profile" ON artists;
 DROP POLICY IF EXISTS "Artists can update own profile" ON artists;
 CREATE POLICY "Artists can update own profile"
   ON artists FOR UPDATE
+  TO authenticated
+  USING (user_id = auth.uid())
+  WITH CHECK (user_id = auth.uid());
+
+-- Existing artist-admin accounts created before self-registration may have
+-- admin_profiles.artist_id set and artists.user_id still null. Keep that path
+-- only for rows a super admin assigned; clients can no longer insert those rows.
+DROP POLICY IF EXISTS "Assigned artist admins can update linked profile" ON artists;
+CREATE POLICY "Assigned artist admins can update linked profile"
+  ON artists FOR UPDATE
+  TO authenticated
   USING (
-    user_id = auth.uid()
-    OR auth.uid() IN (
-      SELECT id FROM admin_profiles WHERE artist_id = artists.id
+    user_id IS NULL
+    AND EXISTS (
+      SELECT 1 FROM admin_profiles
+      WHERE admin_profiles.id = auth.uid()
+        AND admin_profiles.role = 'artist'
+        AND admin_profiles.artist_id = artists.id
     )
   )
   WITH CHECK (
-    user_id = auth.uid()
-    OR auth.uid() IN (
-      SELECT id FROM admin_profiles WHERE artist_id = artists.id
+    user_id IS NULL
+    AND EXISTS (
+      SELECT 1 FROM admin_profiles
+      WHERE admin_profiles.id = auth.uid()
+        AND admin_profiles.role = 'artist'
+        AND admin_profiles.artist_id = artists.id
     )
   );
 
--- Artists need to read their own admin_profiles row (already covered by
--- "Users can read own admin profile"). Allow a signed-in artist to insert
--- their own artist role row if the signup API is not used.
+-- Registration creates the artist admin_profiles row with the service role.
+-- Do not allow clients to insert their own admin_profiles row: a signed-in user
+-- could otherwise set an arbitrary artist_id and edit someone else's profile.
 DROP POLICY IF EXISTS "Artists can insert own artist role" ON admin_profiles;
-CREATE POLICY "Artists can insert own artist role"
-  ON admin_profiles FOR INSERT
-  WITH CHECK (
-    auth.uid() = id
-    AND role = 'artist'
-  );
 
 -- ---------------------------------------------------------------------------
 -- Storage: artists may upload images into artist-images/artist/<their-id>/
@@ -133,6 +147,7 @@ CREATE POLICY "Artists can insert own artist role"
 DROP POLICY IF EXISTS "Artists upload own images" ON storage.objects;
 CREATE POLICY "Artists upload own images"
   ON storage.objects FOR INSERT
+  TO authenticated
   WITH CHECK (
     bucket_id = 'artist-images'
     AND (storage.foldername(name))[1] = 'artist'
@@ -146,6 +161,7 @@ CREATE POLICY "Artists upload own images"
 DROP POLICY IF EXISTS "Artists update own images" ON storage.objects;
 CREATE POLICY "Artists update own images"
   ON storage.objects FOR UPDATE
+  TO authenticated
   USING (
     bucket_id = 'artist-images'
     AND (storage.foldername(name))[1] = 'artist'
@@ -197,6 +213,7 @@ CREATE POLICY "Public can read artworks of approved artists"
 DROP POLICY IF EXISTS "Artists insert own artworks" ON artist_artworks;
 CREATE POLICY "Artists insert own artworks"
   ON artist_artworks FOR INSERT
+  TO authenticated
   WITH CHECK (
     EXISTS (
       SELECT 1 FROM artists
@@ -208,6 +225,7 @@ CREATE POLICY "Artists insert own artworks"
 DROP POLICY IF EXISTS "Artists update own artworks" ON artist_artworks;
 CREATE POLICY "Artists update own artworks"
   ON artist_artworks FOR UPDATE
+  TO authenticated
   USING (
     EXISTS (
       SELECT 1 FROM artists
@@ -226,6 +244,7 @@ CREATE POLICY "Artists update own artworks"
 DROP POLICY IF EXISTS "Artists delete own artworks" ON artist_artworks;
 CREATE POLICY "Artists delete own artworks"
   ON artist_artworks FOR DELETE
+  TO authenticated
   USING (
     EXISTS (
       SELECT 1 FROM artists
@@ -237,6 +256,7 @@ CREATE POLICY "Artists delete own artworks"
 DROP POLICY IF EXISTS "Super admins manage artworks" ON artist_artworks;
 CREATE POLICY "Super admins manage artworks"
   ON artist_artworks FOR ALL
+  TO authenticated
   USING (public.is_super_admin())
   WITH CHECK (public.is_super_admin());
 
@@ -277,6 +297,7 @@ CREATE TRIGGER trg_protect_artist_artwork_minimum
 DROP POLICY IF EXISTS "Artists upload own artwork images" ON storage.objects;
 CREATE POLICY "Artists upload own artwork images"
   ON storage.objects FOR INSERT
+  TO authenticated
   WITH CHECK (
     bucket_id = 'artist-images'
     AND (storage.foldername(name))[1] = 'artist-artworks'
@@ -290,6 +311,7 @@ CREATE POLICY "Artists upload own artwork images"
 DROP POLICY IF EXISTS "Artists update own artwork images" ON storage.objects;
 CREATE POLICY "Artists update own artwork images"
   ON storage.objects FOR UPDATE
+  TO authenticated
   USING (
     bucket_id = 'artist-images'
     AND (storage.foldername(name))[1] = 'artist-artworks'
@@ -303,6 +325,7 @@ CREATE POLICY "Artists update own artwork images"
 DROP POLICY IF EXISTS "Artists delete own artwork images" ON storage.objects;
 CREATE POLICY "Artists delete own artwork images"
   ON storage.objects FOR DELETE
+  TO authenticated
   USING (
     bucket_id = 'artist-images'
     AND (storage.foldername(name))[1] = 'artist-artworks'
@@ -312,3 +335,113 @@ CREATE POLICY "Artists delete own artwork images"
         AND id::text = (storage.foldername(name))[2]
     )
   );
+
+-- ---------------------------------------------------------------------------
+-- RAG: skip pending/rejected artists if the optional RAG schema is installed.
+-- to_jsonb keeps this safe when approval_status is read from the artists row.
+-- ---------------------------------------------------------------------------
+
+DO $$
+BEGIN
+  IF to_regprocedure('public.refresh_rag_document(text,uuid)') IS NOT NULL THEN
+    EXECUTE $fn$
+      CREATE OR REPLACE FUNCTION public.refresh_rag_document(p_source_type text, p_source_id uuid)
+      RETURNS void
+      LANGUAGE plpgsql
+      SECURITY DEFINER
+      SET search_path = public
+      AS $body$
+      DECLARE
+        v_title text;
+        v_url text;
+        v_content text;
+      BEGIN
+        IF p_source_type = 'gallery' THEN
+          SELECT
+            g.name,
+            '/galleries/' || g.slug,
+            concat_ws(E'\n',
+              'Gallery: ' || g.name,
+              CASE WHEN g.area IS NULL THEN NULL ELSE 'Area: ' || g.area END,
+              CASE WHEN g.type IS NULL THEN NULL ELSE 'Type: ' || g.type END,
+              CASE WHEN g.address IS NULL THEN NULL ELSE 'Address: ' || g.address END,
+              CASE WHEN g.website IS NULL THEN NULL ELSE 'Website: ' || g.website END,
+              CASE WHEN g.instagram IS NULL THEN NULL ELSE 'Instagram: ' || g.instagram END,
+              CASE WHEN g.description IS NULL THEN NULL ELSE 'Description: ' || g.description END
+            )
+          INTO v_title, v_url, v_content
+          FROM galleries g
+          WHERE g.id = p_source_id;
+        ELSIF p_source_type = 'event' THEN
+          SELECT
+            e.title,
+            '/events/' || e.slug,
+            concat_ws(E'\n',
+              'Event: ' || e.title,
+              CASE WHEN e.event_type IS NULL THEN NULL ELSE 'Type: ' || e.event_type END,
+              CASE WHEN e.start_date IS NULL THEN NULL ELSE 'Start: ' || e.start_date::text END,
+              CASE WHEN e.end_date IS NULL THEN NULL ELSE 'End: ' || e.end_date::text END,
+              CASE WHEN e.location IS NULL THEN NULL ELSE 'Location: ' || e.location END,
+              CASE WHEN e.ticket_info IS NULL THEN NULL ELSE 'Tickets: ' || e.ticket_info END,
+              CASE WHEN e.description IS NULL THEN NULL ELSE 'Description: ' || e.description END
+            )
+          INTO v_title, v_url, v_content
+          FROM events e
+          WHERE e.id = p_source_id;
+        ELSIF p_source_type = 'artist' THEN
+          SELECT
+            a.name,
+            '/artists/' || a.slug,
+            concat_ws(E'\n',
+              'Artist: ' || a.name,
+              CASE WHEN a.nationality IS NULL THEN NULL ELSE 'Nationality: ' || a.nationality END,
+              CASE WHEN a.city IS NULL THEN NULL ELSE 'City: ' || a.city END,
+              CASE WHEN a.website IS NULL THEN NULL ELSE 'Website: ' || a.website END,
+              CASE WHEN a.instagram IS NULL THEN NULL ELSE 'Instagram: ' || a.instagram END,
+              CASE WHEN a.bio IS NULL THEN NULL ELSE 'Bio: ' || a.bio END
+            )
+          INTO v_title, v_url, v_content
+          FROM artists a
+          WHERE a.id = p_source_id
+            AND COALESCE(to_jsonb(a) ->> 'approval_status', 'approved') = 'approved';
+        ELSIF p_source_type = 'news' THEN
+          SELECT
+            n.title,
+            '/news/' || n.slug,
+            concat_ws(E'\n',
+              'News: ' || n.title,
+              CASE WHEN n.publish_date IS NULL THEN NULL ELSE 'Publish date: ' || n.publish_date::text END,
+              CASE WHEN n.content IS NULL THEN NULL ELSE 'Content: ' || n.content END
+            )
+          INTO v_title, v_url, v_content
+          FROM news n
+          WHERE n.id = p_source_id;
+        ELSE
+          RAISE EXCEPTION 'Unknown source_type %', p_source_type;
+        END IF;
+
+        IF v_title IS NULL THEN
+          DELETE FROM rag_documents WHERE source_type = p_source_type AND source_id = p_source_id;
+          RETURN;
+        END IF;
+
+        INSERT INTO rag_documents (source_type, source_id, title, url, content, updated_at)
+        VALUES (p_source_type, p_source_id, v_title, v_url, v_content, now())
+        ON CONFLICT (source_type, source_id)
+        DO UPDATE SET title = excluded.title, url = excluded.url, content = excluded.content, updated_at = now();
+      END;
+      $body$;
+    $fn$;
+  END IF;
+
+  IF to_regclass('public.rag_documents') IS NOT NULL THEN
+    DELETE FROM rag_documents
+    WHERE source_type = 'artist'
+      AND source_id IN (
+        SELECT id FROM artists
+        WHERE COALESCE(approval_status, 'approved') <> 'approved'
+      );
+  END IF;
+END $$;
+
+COMMIT;

@@ -17,16 +17,11 @@ export default async function ArtistProfilePage() {
 
   if (!user) redirect('/artists/login?redirectTo=/artists/profile')
 
-  const { data: profile } = await supabase
-    .from('admin_profiles')
+  const { data: artist } = await supabase
+    .from('artists')
     .select('*')
-    .eq('id', user.id)
+    .eq('user_id', user.id)
     .maybeSingle()
-
-  const artistId = profile?.artist_id
-  const { data: artist } = artistId
-    ? await supabase.from('artists').select('*').eq('id', artistId).maybeSingle()
-    : await supabase.from('artists').select('*').eq('user_id', user.id).maybeSingle()
 
   if (!artist) {
     return (

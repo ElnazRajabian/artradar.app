@@ -17,8 +17,9 @@ That migration:
 - Adds `artists.user_id` and `artists.approval_status` (`pending` | `approved` | `rejected`)
 - Marks existing artist rows as `approved`
 - Lets the public read only approved profiles
-- Lets a signed-in artist insert and update only their own profile
+- Lets a signed-in artist insert and update only their own profile (`artists.user_id = auth.uid()`)
 - Blocks artists from approving themselves or changing verified/PRO fields
+- Does not allow clients to insert `admin_profiles` rows; the register API creates the artist role with the service role
 - Lets artists upload profile images under `artist-images/artist/<artist-id>/`
 - Creates `artist_artworks` (`title`, optional `year` / `medium` / `dimensions`, required `image_url`)
 - Lets the public read artworks only for approved artists
