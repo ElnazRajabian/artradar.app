@@ -47,9 +47,6 @@ export default async function ArtistsPage({ searchParams }: Props) {
           Are you an artist? Create your profile and we will review it before it appears here.
         </p>
         <div className="flex flex-wrap items-center gap-2">
-          <Link href="/taste" className="text-sm text-gold-600 hover:text-gold-700 px-2">
-            Find your art taste
-          </Link>
           <Link href="/artists/login" className="text-sm text-gold-600 hover:text-gold-700 px-2">
             Artist login
           </Link>

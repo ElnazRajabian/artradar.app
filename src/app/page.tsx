@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { Suspense } from 'react'
 import { createPublicDataClient } from '@/lib/supabase/server'
 import {
@@ -192,6 +193,23 @@ export default async function HomePage({
       )}
 
       <HomeHeroSection />
+
+      <section className="px-4 sm:px-6 py-8 bg-card border-b border-ink-200">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pr-14 sm:pr-16">
+          <div>
+            <h2 className="type-h3">Find your taste</h2>
+            <p className="type-small text-ink-600 mt-1">
+              Swipe through images from approved Art Radar artists and keep what stays with you.
+            </p>
+          </div>
+          <Link
+            href="/taste"
+            className="inline-flex h-11 items-center justify-center rounded-lg border border-gold-600 bg-gold-500 px-5 text-sm font-medium text-white hover:bg-gold-600 shrink-0"
+          >
+            Find your taste
+          </Link>
+        </div>
+      </section>
 
       {/* Top Galleries */}
       <Section

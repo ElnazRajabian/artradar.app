@@ -30,7 +30,6 @@ const EXPLORE_LINKS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: '/collaboration/prizes', label: 'Prizes', icon: Handshake },
   { href: '/for-kids', label: 'For Kids', icon: Baby },
   { href: '/artists', label: 'Artists', icon: User },
-  { href: '/taste', label: 'Find your art taste', icon: Heart },
   { href: '/news', label: 'News', icon: Newspaper },
   { href: '/ask', label: 'Ask', icon: MessageCircle },
   { href: '/map', label: 'Map', icon: MapPin },

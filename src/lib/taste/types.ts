@@ -29,6 +29,9 @@ export interface TasteArtwork {
   imageUrl: string
   styleId: TasteStyleId
   styleLabel: string
+  /** All styles derived from real artwork or artist fields. */
+  styleIds: TasteStyleId[]
+  source: 'artwork' | 'artist-profile'
 }
 
 export interface TasteCount {
@@ -49,6 +52,8 @@ export interface TasteArtworkRef {
   imageUrl: string
   styleId: TasteStyleId
   styleLabel: string
+  styleIds?: TasteStyleId[]
+  source?: 'artwork' | 'artist-profile'
 }
 
 /**

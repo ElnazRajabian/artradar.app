@@ -11,7 +11,7 @@ const NAV_LINKS = [
   { href: '/events', label: 'Events', icon: Calendar },
   { href: '/events?event_type=workshop', label: 'Workshops', icon: Brush },
   { href: '/artists', label: 'Artists', icon: User },
-  { href: '/taste', label: 'Taste', icon: Heart },
+  { href: '/taste', label: 'Find your taste', icon: Heart },
   { href: '/news', label: 'News', icon: Newspaper },
   { href: '/map', label: 'Map', icon: MapPin },
 ]

@@ -55,27 +55,44 @@ export function tasteStyleLabel(id: TasteStyleId): string {
   return STYLE_BY_ID[id]?.label || id
 }
 
+function stylesFromText(text: string | null | undefined): TasteStyleId[] {
+  const source = text?.trim()
+  if (!source) return []
+  return MEDIUM_RULES.filter((rule) => rule.pattern.test(source)).map((rule) => rule.id)
+}
+
 /**
  * Prefer an explicit artwork style when the optional column exists.
- * Otherwise map the real `medium` field. Unknown or empty mediums
- * stay in mixed & conceptual so we never invent a style.
+ * Otherwise map real `medium` and, when needed, the artist's bio.
+ * Unknown or empty fields stay in mixed & conceptual so we never invent a style.
  */
+export function resolveArtworkStyles(input: {
+  style?: string | null
+  medium?: string | null
+  bio?: string | null
+}): TasteStyleId[] {
+  if (isTasteStyleId(input.style)) return [input.style]
+  const fromMedium = stylesFromText(input.medium)
+  if (fromMedium.length > 0) return fromMedium
+  const fromBio = stylesFromText(input.bio?.replace(/<[^>]*>/g, ' '))
+  return fromBio.length > 0 ? fromBio : ['mixed']
+}
+
 export function resolveArtworkStyle(input: {
   style?: string | null
   medium?: string | null
+  bio?: string | null
 }): TasteStyleId {
-  if (isTasteStyleId(input.style)) return input.style
-  const medium = input.medium?.trim()
-  if (!medium) return 'mixed'
-  for (const rule of MEDIUM_RULES) {
-    if (rule.pattern.test(medium)) return rule.id
-  }
-  return 'mixed'
+  return resolveArtworkStyles(input)[0]
 }
 
 export function stylesPresentInArtworks(
-  artworks: { styleId: TasteStyleId }[]
+  artworks: { styleId: TasteStyleId; styleIds?: TasteStyleId[] }[]
 ): TasteStyleOption[] {
-  const present = new Set(artworks.map((artwork) => artwork.styleId))
+  const present = new Set<TasteStyleId>()
+  for (const artwork of artworks) {
+    present.add(artwork.styleId)
+    for (const styleId of artwork.styleIds || []) present.add(styleId)
+  }
   return TASTE_STYLES.filter((style) => present.has(style.id))
 }

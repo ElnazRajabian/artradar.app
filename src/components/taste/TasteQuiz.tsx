@@ -27,7 +27,11 @@ export function TasteQuiz({
 
   const deck = useMemo(() => {
     if (selectedStyleIds.length === 0) return artworks
-    const filtered = artworks.filter((artwork) => selectedStyleIds.includes(artwork.styleId))
+    const filtered = artworks.filter((artwork) =>
+      (artwork.styleIds?.length ? artwork.styleIds : [artwork.styleId]).some((styleId) =>
+        selectedStyleIds.includes(styleId)
+      )
+    )
     return filtered.length > 0 ? filtered : artworks
   }, [artworks, selectedStyleIds])
 
@@ -87,7 +91,7 @@ export function TasteQuiz({
         <p className="text-xs uppercase tracking-[0.16em] text-[#F34B21] font-semibold mb-3">Find your art taste</p>
         <h1 className="taste-heading text-4xl sm:text-5xl leading-tight mb-4">The works are on their way</h1>
         <p className="text-base leading-relaxed text-[#2A2420]/80 mb-8">
-          This quiz only shows real artworks from approved Art Radar artists. As soon as those works are published, you can swipe, save what you love, and keep art on your radar.
+          This quiz only shows images published for approved Art Radar artists. As soon as those images are available, you can swipe, save what you love, and keep art on your radar.
         </p>
         <Link
           href="/artists"
@@ -126,7 +130,7 @@ export function TasteQuiz({
         <p className="text-xs uppercase tracking-[0.16em] text-[#F34B21] font-semibold mb-3">Step 1 of 2</p>
         <h1 className="taste-heading text-4xl sm:text-5xl leading-tight mb-3">Which kinds of work pull you in?</h1>
         <p className="text-base leading-relaxed text-[#2A2420]/80 mb-6">
-          Pick one or more. We only use styles that appear in published Art Radar artworks.
+          Pick one or more. We only use styles named in published artwork details or artist bios.
         </p>
         <div className="grid grid-cols-2 gap-3 sm:gap-4">
           {availableStyles.map((style) => {
@@ -196,7 +200,7 @@ export function TasteQuiz({
       <p className="text-xs uppercase tracking-[0.16em] text-[#F34B21] font-semibold mb-3">Art Radar</p>
       <h1 className="taste-heading text-4xl sm:text-5xl leading-tight mb-4">Find your art taste</h1>
       <p className="text-base leading-relaxed text-[#2A2420]/80 mb-4">
-        A short, friendly swipe through real works by approved Art Radar artists. Like what stays with you. Skip what does not. No account needed.
+        A short, friendly swipe through images published for approved Art Radar artists. Like what stays with you. Skip what does not. No account needed.
       </p>
       <p className="text-base leading-relaxed text-[#2A2420]/80 mb-8">
         Art Radar is your personal art companion — a place to discover artists, keep a living taste profile, and keep art on your radar.

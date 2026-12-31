@@ -154,7 +154,9 @@ export function TasteSwipeDeck({
           />
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#2A2420] to-transparent p-5 pt-16 text-[#ECE3D5]">
             <h2 className="taste-heading text-2xl leading-tight">{current.title}</h2>
-            <p className="text-sm mt-1">{current.artistName}</p>
+            {current.title !== current.artistName && (
+              <p className="text-sm mt-1">{current.artistName}</p>
+            )}
             <p className="text-sm opacity-80">
               {[
                 current.year,

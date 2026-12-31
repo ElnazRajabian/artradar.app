@@ -57,6 +57,8 @@ export function toTasteArtworkRef(artwork: TasteArtwork): TasteArtworkRef {
     imageUrl: artwork.imageUrl,
     styleId: artwork.styleId,
     styleLabel: artwork.styleLabel,
+    styleIds: artwork.styleIds,
+    source: artwork.source,
   }
 }
 
@@ -73,13 +75,16 @@ export function deriveTasteInsights(likedArtworks: TasteArtworkRef[]): {
   const mediumCounts = new Map<string, TasteCount>()
 
   for (const artwork of likedArtworks) {
-    const style = styleCounts.get(artwork.styleId) || {
-      id: artwork.styleId,
-      label: artwork.styleLabel || tasteStyleLabel(artwork.styleId),
-      count: 0,
+    const styleIds = artwork.styleIds?.length ? artwork.styleIds : [artwork.styleId]
+    for (const styleId of styleIds) {
+      const style = styleCounts.get(styleId) || {
+        id: styleId,
+        label: tasteStyleLabel(styleId),
+        count: 0,
+      }
+      style.count += 1
+      styleCounts.set(styleId, style)
     }
-    style.count += 1
-    styleCounts.set(artwork.styleId, style)
 
     const mediumLabel = artwork.medium?.trim()
     if (mediumLabel) {
@@ -95,17 +100,18 @@ export function deriveTasteInsights(likedArtworks: TasteArtworkRef[]): {
   return {
     topStyles,
     topMediums,
-    summary: buildTasteSummary(likedArtworks.length, topStyles, topMediums),
+    summary: buildTasteSummary(likedArtworks, topStyles, topMediums),
   }
 }
 
 function buildTasteSummary(
-  likedCount: number,
+  likedArtworks: TasteArtworkRef[],
   topStyles: TasteCount[],
   topMediums: TasteCount[]
 ): string {
+  const likedCount = likedArtworks.length
   if (likedCount === 0) {
-    return 'You skipped every work this time. Start again whenever you like — your taste can stay open.'
+    return 'You skipped every card this time. Start again whenever you like — your taste can stay open.'
   }
 
   const stylePhrase =
@@ -118,7 +124,14 @@ function buildTasteSummary(
   const mediumPhrase =
     topMediums.length > 0 ? ` You often paused on ${topMediums[0].label.toLowerCase()}.` : ''
 
-  const countPhrase = likedCount === 1 ? '1 work' : `${likedCount} works`
+  const allProfiles = likedArtworks.every((artwork) => artwork.source === 'artist-profile')
+  const countPhrase = allProfiles
+    ? likedCount === 1
+      ? '1 artist'
+      : `${likedCount} artists`
+    : likedCount === 1
+      ? '1 work'
+      : `${likedCount} works`
   return `You kept ${countPhrase} on your radar. Your likes lean toward ${stylePhrase}.${mediumPhrase} Keep art on your radar.`
 }
 

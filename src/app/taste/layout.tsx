@@ -17,7 +17,7 @@ const dmSans = DM_Sans({
 export const metadata: Metadata = {
   title: 'Find your art taste',
   description:
-    'Swipe through real works by approved Art Radar artists and keep a personal taste profile. Keep art on your radar.',
+    'Swipe through images published for approved Art Radar artists and keep a personal taste profile. Keep art on your radar.',
   openGraph: {
     title: 'Find your art taste | Art Radar',
     description: 'A short swipe quiz that learns which artworks stay with you.',
