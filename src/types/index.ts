@@ -2,6 +2,7 @@ export type GalleryArea = 'Downtown' | 'DIFC' | 'Alserkal Avenue' | 'JBR' | 'Abu
 export type GalleryType = 'gallery' | 'museum' | 'library'
 export type EventType = 'exhibition' | 'talk' | 'art_fair' | 'workshop' | 'opening' | 'performance'
 export type AdminRole = 'super_admin' | 'gallery_admin' | 'artist'
+export type ArtistApprovalStatus = 'pending' | 'approved' | 'rejected'
 export type SourceType = 'gallery' | 'event' | 'artist' | 'newsletter'
 export type CollaborationCategory = 'open_call' | 'competition' | 'prize'
 export type CollaborationRegion = 'gcc' | 'europe' | 'usa' | 'canada'
@@ -53,6 +54,8 @@ export interface Artist {
   pro_ends_at: string | null
   stripe_customer_id: string | null
   created_at: string
+  user_id?: string | null
+  approval_status?: ArtistApprovalStatus
   // Joined fields
   galleries?: Gallery[]
   events?: Event[]

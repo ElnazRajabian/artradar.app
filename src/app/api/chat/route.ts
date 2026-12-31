@@ -138,7 +138,7 @@ async function retrieveSupabaseContext(query: string) {
     wantsCollaborationList
       ? supabase
           .from('artists')
-          .select('id, name, slug, nationality, city, bio, website, instagram, open_to_collaboration, is_verified, pro_subscription_active')
+          .select('id, name, slug, nationality, city, bio, website, instagram, open_to_collaboration, is_verified, pro_subscription_active, approval_status')
           .eq('open_to_collaboration', true)
           .order('is_verified', { ascending: false })
           .order('pro_subscription_active', { ascending: false })
@@ -146,7 +146,7 @@ async function retrieveSupabaseContext(query: string) {
           .limit(12)
       : supabase
           .from('artists')
-          .select('id, name, slug, nationality, city, bio, website, instagram, open_to_collaboration')
+          .select('id, name, slug, nationality, city, bio, website, instagram, open_to_collaboration, approval_status')
           .or(`name.ilike.${like},bio.ilike.${like},nationality.ilike.${like},city.ilike.${like}`)
           .order('name')
           .limit(8),
@@ -187,7 +187,7 @@ async function retrieveSupabaseContext(query: string) {
     })
   }
 
-  for (const a of artistsRes.data || []) {
+  for (const a of (artistsRes.data || []).filter((artist) => !artist.approval_status || artist.approval_status === 'approved')) {
     items.push({
       title: `Artist: ${a.name}`,
       url: `/artists/${a.slug}`,

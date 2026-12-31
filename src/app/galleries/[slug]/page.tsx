@@ -68,7 +68,7 @@ export default async function GalleryProfilePage({ params }: Props) {
 
   const events = (eventsRes.data || []) as Event[]
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const artists = ((artistsRes.data || []).map((r: any) => r.artist)) as Artist[]
+  const artists = ((artistsRes.data || []).map((r: any) => r.artist)).filter((artist: Artist | null) => artist && (!artist.approval_status || artist.approval_status === 'approved')) as Artist[]
 
   const liveEvents = events.filter((e) => isEventActive(e.start_date, e.end_date))
   const upcomingEvents = events.filter((e) => isEventUpcoming(e.start_date))

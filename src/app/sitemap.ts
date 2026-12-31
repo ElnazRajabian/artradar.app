@@ -16,12 +16,15 @@ async function fetchTableSlugs(
 ): Promise<{ slug: string; lastModified?: string }[]> {
   try {
     const supabase = await createPublicDataClient()
-    const { data, error } = await supabase.from(table).select(`slug, ${dateField}`)
+    const select = table === 'artists' ? `slug, ${dateField}, approval_status` : `slug, ${dateField}`
+    const { data, error } = await supabase.from(table).select(select)
     if (error) throw error
-    return ((data || []) as { slug: string; created_at?: string; publish_date?: string }[]).map((row) => ({
-      slug: row.slug,
-      lastModified: row[dateField],
-    }))
+    return ((data || []) as unknown as { slug: string; created_at?: string; publish_date?: string; approval_status?: string }[])
+      .filter((row) => table !== 'artists' || !row.approval_status || row.approval_status === 'approved')
+      .map((row) => ({
+        slug: row.slug,
+        lastModified: row[dateField],
+      }))
   } catch (e) {
     console.error(`[sitemap] Failed to fetch ${table}:`, e)
     return []

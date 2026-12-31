@@ -80,7 +80,7 @@ async function getHomeData(params: HomeSearchParams) {
       status: params.event_status,
       limit: 24,
     }),
-    supabase.from('artists').select('*').order('name').limit(12),
+    supabase.from('artists').select('*').order('name').limit(24),
     supabase
       .from('news')
       .select('*, related_gallery:galleries(id, name, slug), related_artist:artists(id, name, slug), related_collaboration:collaborations(id, title, slug, category)')
@@ -119,7 +119,7 @@ async function getHomeData(params: HomeSearchParams) {
     featuredGalleries,
     galleries,
     events,
-    artists: (artistsData || []) as Artist[],
+    artists: ((artistsData || []) as Artist[]).filter((artist) => !artist.approval_status || artist.approval_status === 'approved').slice(0, 12),
     news: (newsData || []) as NewsPost[],
     mapGalleries,
     mapEvents,
