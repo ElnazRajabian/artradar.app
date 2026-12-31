@@ -40,7 +40,7 @@ const STYLE_BY_ID = Object.fromEntries(TASTE_STYLES.map((style) => [style.id, st
 
 const MEDIUM_RULES: { id: TasteStyleId; pattern: RegExp }[] = [
   { id: 'video', pattern: /\b(video|film|cinema|animation|moving image)\b/i },
-  { id: 'photography', pattern: /\b(photo|photography|photograph|c-print|chromogenic|inkjet print)\b/i },
+  { id: 'photography', pattern: /\b(photo|photos|photography|photograph|photographs|c-print|chromogenic|inkjet print)\b/i },
   { id: 'installation', pattern: /\b(installation|site[- ]specific)\b/i },
   { id: 'sculpture', pattern: /\b(sculpture|bronze|steel|ceramic|marble|carv|found object|metal)\b/i },
   { id: 'painting', pattern: /\b(paint|oil|acrylic|watercolou?r|gouache|canvas|linen|tempera)\b/i },

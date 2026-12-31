@@ -7,7 +7,10 @@ import type { TasteArtwork } from './types'
 export const SAMPLE_REPLACE_AT = 15
 
 function sampleToTasteArtwork(record: (typeof SAMPLE_ARTWORKS)[number]): TasteArtwork {
+  const artworkType = record.artworkType || ''
   const styleIds = resolveArtworkStyles({
+    // Met records use the plural type "Photographs", which medium matching can miss.
+    style: /\bphoto/i.test(artworkType) ? 'photography' : undefined,
     medium: [record.artworkType, record.medium].filter(Boolean).join(' '),
   })
   const styleId = styleIds[0]
