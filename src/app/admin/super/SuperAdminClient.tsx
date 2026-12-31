@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Shield, Building2, User, Calendar, Newspaper, Users, Star, Trash2, CheckCircle, Plus, Settings, Handshake, Paperclip, Contact } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/Button'
@@ -14,7 +14,7 @@ import { CollaborationRegionBadges } from '@/components/ui/CollaborationRegionBa
 import { RichTextEditor } from '@/components/ui/RichTextEditor'
 import { formatDate, slugify, GALLERY_AREAS, GALLERY_TYPES, EVENT_TYPES, COLLABORATION_CATEGORIES, COLLABORATION_REGIONS, formatFileSize, getPlaceholderImage } from '@/lib/utils'
 import { COLLABORATION_CONTACT } from '@/lib/constants'
-import type { Gallery, Artist, Event, NewsPost, Subscriber, Collaboration, CollaborationAttachment, CrmLead } from '@/types'
+import type { Gallery, Artist, ArtistArtwork, Event, NewsPost, Subscriber, Collaboration, CollaborationAttachment, CrmLead } from '@/types'
 
 type Tab = 'overview' | 'settings' | 'galleries' | 'artists' | 'events' | 'news' | 'collaborations' | 'subscribers' | 'crm'
 
@@ -43,11 +43,18 @@ interface Props {
   galleryAreas: { id: string; value: string; label: string; sort_order: number }[]
   specialEvents: { slug: string; title: string; path: string; enabled: boolean }[]
   crmLeads: CrmLead[]
+  artistArtworks: Record<string, ArtistArtwork[]>
 }
 
-export function SuperAdminClient({ galleries, artists, events, news, collaborations, subscribers, galleryArtists, eventArtists, galleryAreas, specialEvents, crmLeads }: Props) {
+export function SuperAdminClient({ galleries, artists, events, news, collaborations, subscribers, galleryArtists, eventArtists, galleryAreas, specialEvents, crmLeads, artistArtworks }: Props) {
   const router = useRouter()
-  const [tab, setTab] = useState<Tab>('overview')
+  const searchParams = useSearchParams()
+  const requestedTab = searchParams.get('tab')
+  const [tab, setTab] = useState<Tab>(
+    requestedTab === 'artists' || requestedTab === 'settings' || requestedTab === 'galleries' || requestedTab === 'events' || requestedTab === 'news' || requestedTab === 'collaborations' || requestedTab === 'subscribers' || requestedTab === 'crm'
+      ? requestedTab
+      : 'overview'
+  )
   const [message, setMessage] = useState('')
   const [saving, setSaving] = useState(false)
   const [uploadingKey, setUploadingKey] = useState<string | null>(null)
@@ -466,6 +473,27 @@ export function SuperAdminClient({ galleries, artists, events, news, collaborati
     if (!confirm('Delete this artist?')) return
     await supabase.from('artists').delete().eq('id', id)
     router.refresh()
+  }
+
+  async function reviewArtist(artistId: string, action: 'approve' | 'reject') {
+    setSaving(true)
+    setMessage('')
+    try {
+      const res = await fetch('/api/admin/artists/review', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ artistId, action }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setMessage(data.error || 'Failed to review artist')
+        return
+      }
+      setMessage(action === 'approve' ? 'Artist profile approved and published.' : 'Artist profile rejected.')
+      router.refresh()
+    } finally {
+      setSaving(false)
+    }
   }
 
   async function saveEvent() {
@@ -1441,6 +1469,43 @@ export function SuperAdminClient({ galleries, artists, events, news, collaborati
             </Button>
           </div>
 
+          {artists.some((artist) => artist.approval_status === 'pending') && (
+            <div className="bg-gold-50 border border-gold-200 rounded-lg p-5 mb-5 space-y-3">
+              <h3 className="font-medium text-ink-900">Pending artist profiles</h3>
+              <p className="text-sm text-ink-600">These self-submitted profiles stay hidden until you approve them.</p>
+              {artists.filter((artist) => artist.approval_status === 'pending').map((artist) => {
+                const works = artistArtworks[artist.id] || []
+                return (
+                <div key={artist.id} className="bg-card border border-ink-200 rounded-lg px-4 py-3 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-medium text-ink-900">{artist.name}</p>
+                    <p className="text-xs text-ink-500">{[artist.nationality, artist.city].filter(Boolean).join(' · ') || 'No location yet'}</p>
+                    {artist.bio && <p className="text-xs text-ink-500 mt-1 line-clamp-2">{artist.bio.replace(/<[^>]*>/g, '')}</p>}
+                    <p className="text-xs text-ink-500 mt-1">{works.length} {works.length === 1 ? 'artwork' : 'artworks'} submitted</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button onClick={() => reviewArtist(artist.id, 'approve')} disabled={saving} variant="gold" size="sm">Approve</Button>
+                    <Button onClick={() => reviewArtist(artist.id, 'reject')} disabled={saving} variant="outline" size="sm">Reject</Button>
+                  </div>
+                  </div>
+                  {works.length > 0 && (
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                      {works.map((artwork) => (
+                        <div key={artwork.id} className="border border-ink-100 rounded overflow-hidden bg-ink-50">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={artwork.image_url} alt={artwork.title} className="w-full h-20 object-cover" />
+                          <p className="text-[11px] text-ink-700 px-1.5 py-1 line-clamp-1">{artwork.title}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                )
+              })}
+            </div>
+          )}
+
           {showArtistForm && (
             <div className="bg-card border border-ink-200 rounded-lg p-5 mb-5 space-y-4">
               <h3 className="font-medium text-ink-900">Add Artist</h3>
@@ -1527,6 +1592,8 @@ export function SuperAdminClient({ galleries, artists, events, news, collaborati
                   <p className="text-xs text-ink-500">{artist.nationality} · {artist.city}</p>
                   </div>
                   <div className="flex items-center gap-2">
+                  {artist.approval_status === 'pending' && <Badge variant="gold">Pending</Badge>}
+                  {artist.approval_status === 'rejected' && <Badge>Rejected</Badge>}
                   {artist.pro_subscription_active && <Badge variant="pro">PRO</Badge>}
                   <label className="text-xs px-2 py-1 rounded border border-ink-200 bg-ink-50 text-ink-600 hover:border-ink-300 cursor-pointer">
                     {uploadingKey === `artist:${artist.id}` ? 'Uploading…' : 'Upload image'}

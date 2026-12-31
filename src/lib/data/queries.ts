@@ -2,7 +2,8 @@ import { cache } from 'react'
 import { unstable_cache } from 'next/cache'
 import { createPublicDataClient } from '@/lib/supabase/server'
 import type { MapGallery, MapEvent } from '@/components/map/MapView'
-import type { Event, EventType, Gallery, NewsPost, Collaboration, CollaborationCategory, CollaborationAttachment, CollaborationRegion } from '@/types'
+import type { Event, EventType, Gallery, NewsPost, Collaboration, CollaborationCategory, CollaborationAttachment, CollaborationRegion, Artist } from '@/types'
+import { isPublicArtist } from '@/lib/artists/visibility'
 
 const PUBLIC_REVALIDATE_SECONDS = 60
 
@@ -73,7 +74,7 @@ export const getEventBySlug = cache(async (slug: string) => {
 export const getArtistBySlug = cache(async (slug: string) => {
   const supabase = await createPublicDataClient()
   const { data } = await supabase.from('artists').select('*').eq('slug', slug).single()
-  return data
+  return isPublicArtist(data as Artist | null) ? data : null
 })
 
 export const getNewsBySlug = cache(async (slug: string) => {

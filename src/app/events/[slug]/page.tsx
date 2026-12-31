@@ -54,7 +54,7 @@ export default async function EventPage({ params }: Props) {
     .eq('event_id', event.id)
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const artists = ((artistLinks || []).map((r: any) => r.artist)) as Artist[]
+  const artists = ((artistLinks || []).map((r: any) => r.artist)).filter((artist: Artist | null) => artist && (!artist.approval_status || artist.approval_status === 'approved')) as Artist[]
 
   const gallery = event.gallery as Gallery | null
   const imageSrc = event.image_url || getPlaceholderImage('event', event.slug)

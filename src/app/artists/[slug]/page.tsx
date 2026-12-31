@@ -10,7 +10,8 @@ import { Badge } from '@/components/ui/Badge'
 import { getPlaceholderImage, stripHtml } from '@/lib/utils'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { breadcrumbSchema, personSchema } from '@/lib/seo'
-import type { Gallery, Event } from '@/types'
+import { ArtworkGallery } from '@/components/artists/ArtworkGallery'
+import type { Gallery, Event, ArtistArtwork } from '@/types'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -45,18 +46,20 @@ export default async function ArtistPage({ params }: Props) {
 
   const supabase = await createPublicDataClient()
 
-  const [galleryLinks, eventLinks] = await Promise.all([
+  const [galleryLinks, eventLinks, artworksRes] = await Promise.all([
     supabase.from('gallery_artists').select('gallery:galleries(*)').eq('artist_id', artist.id),
     supabase
       .from('event_artists')
       .select('event:events(*, gallery:galleries(id, name, slug))')
       .eq('artist_id', artist.id),
+    supabase.from('artist_artworks').select('*').eq('artist_id', artist.id).order('sort_order'),
   ])
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const galleries = ((galleryLinks.data || []).map((r: any) => r.gallery)) as Gallery[]
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const events = ((eventLinks.data || []).map((r: any) => r.event)) as Event[]
+  const artworks = (artworksRes.data || []) as ArtistArtwork[]
 
   const imageSrc = artist.profile_image_url || getPlaceholderImage('artist', artist.slug)
 
@@ -127,6 +130,8 @@ export default async function ArtistPage({ params }: Props) {
                 />
               </div>
             )}
+
+            <ArtworkGallery artworks={artworks} />
 
             {galleries.length > 0 && (
               <div>

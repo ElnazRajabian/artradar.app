@@ -103,7 +103,8 @@ begin
       )
     into v_title, v_url, v_content
     from artists a
-    where a.id = p_source_id;
+    where a.id = p_source_id
+      and coalesce(to_jsonb(a) ->> 'approval_status', 'approved') = 'approved';
   elsif p_source_type = 'news' then
     select
       n.title,
