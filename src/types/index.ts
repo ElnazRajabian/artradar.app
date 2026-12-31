@@ -59,6 +59,19 @@ export interface Artist {
   // Joined fields
   galleries?: Gallery[]
   events?: Event[]
+  artworks?: ArtistArtwork[]
+}
+
+export interface ArtistArtwork {
+  id: string
+  artist_id: string
+  title: string
+  year: number | null
+  medium: string | null
+  dimensions: string | null
+  image_url: string
+  sort_order: number
+  created_at: string
 }
 
 export interface Event {

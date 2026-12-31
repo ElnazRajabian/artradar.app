@@ -155,3 +155,160 @@ CREATE POLICY "Artists update own images"
         AND id::text = (storage.foldername(name))[2]
     )
   );
+
+-- ---------------------------------------------------------------------------
+-- Artworks / portfolio
+-- Self-submitted artists must keep at least 5 artworks.
+-- Images live in artist-images/artist-artworks/<artist-id>/
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS artist_artworks (
+  id uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  artist_id uuid NOT NULL REFERENCES artists(id) ON DELETE CASCADE,
+  title text NOT NULL,
+  year int,
+  medium text,
+  dimensions text,
+  image_url text NOT NULL,
+  sort_order int NOT NULL DEFAULT 0,
+  created_at timestamptz DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_artist_artworks_artist_id ON artist_artworks (artist_id);
+CREATE INDEX IF NOT EXISTS idx_artist_artworks_sort ON artist_artworks (artist_id, sort_order);
+
+ALTER TABLE artist_artworks ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public can read artworks of approved artists" ON artist_artworks;
+CREATE POLICY "Public can read artworks of approved artists"
+  ON artist_artworks FOR SELECT
+  USING (
+    EXISTS (
+      SELECT 1 FROM artists
+      WHERE artists.id = artist_artworks.artist_id
+        AND (
+          artists.approval_status = 'approved'
+          OR artists.user_id = auth.uid()
+          OR public.is_super_admin()
+        )
+    )
+  );
+
+DROP POLICY IF EXISTS "Artists insert own artworks" ON artist_artworks;
+CREATE POLICY "Artists insert own artworks"
+  ON artist_artworks FOR INSERT
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM artists
+      WHERE artists.id = artist_artworks.artist_id
+        AND artists.user_id = auth.uid()
+    )
+  );
+
+DROP POLICY IF EXISTS "Artists update own artworks" ON artist_artworks;
+CREATE POLICY "Artists update own artworks"
+  ON artist_artworks FOR UPDATE
+  USING (
+    EXISTS (
+      SELECT 1 FROM artists
+      WHERE artists.id = artist_artworks.artist_id
+        AND artists.user_id = auth.uid()
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM artists
+      WHERE artists.id = artist_artworks.artist_id
+        AND artists.user_id = auth.uid()
+    )
+  );
+
+DROP POLICY IF EXISTS "Artists delete own artworks" ON artist_artworks;
+CREATE POLICY "Artists delete own artworks"
+  ON artist_artworks FOR DELETE
+  USING (
+    EXISTS (
+      SELECT 1 FROM artists
+      WHERE artists.id = artist_artworks.artist_id
+        AND artists.user_id = auth.uid()
+    )
+  );
+
+DROP POLICY IF EXISTS "Super admins manage artworks" ON artist_artworks;
+CREATE POLICY "Super admins manage artworks"
+  ON artist_artworks FOR ALL
+  USING (public.is_super_admin())
+  WITH CHECK (public.is_super_admin());
+
+CREATE OR REPLACE FUNCTION public.protect_artist_artwork_minimum()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  remaining int;
+  owner_id uuid;
+BEGIN
+  SELECT user_id INTO owner_id FROM artists WHERE id = OLD.artist_id;
+  IF owner_id IS NULL OR public.is_super_admin() OR auth.uid() IS NULL THEN
+    RETURN OLD;
+  END IF;
+
+  SELECT count(*) INTO remaining
+  FROM artist_artworks
+  WHERE artist_id = OLD.artist_id
+    AND id <> OLD.id;
+
+  IF remaining < 5 THEN
+    RAISE EXCEPTION 'Artists must keep at least 5 artworks';
+  END IF;
+
+  RETURN OLD;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_protect_artist_artwork_minimum ON artist_artworks;
+CREATE TRIGGER trg_protect_artist_artwork_minimum
+  BEFORE DELETE ON artist_artworks
+  FOR EACH ROW
+  EXECUTE PROCEDURE public.protect_artist_artwork_minimum();
+
+DROP POLICY IF EXISTS "Artists upload own artwork images" ON storage.objects;
+CREATE POLICY "Artists upload own artwork images"
+  ON storage.objects FOR INSERT
+  WITH CHECK (
+    bucket_id = 'artist-images'
+    AND (storage.foldername(name))[1] = 'artist-artworks'
+    AND EXISTS (
+      SELECT 1 FROM public.artists
+      WHERE user_id = auth.uid()
+        AND id::text = (storage.foldername(name))[2]
+    )
+  );
+
+DROP POLICY IF EXISTS "Artists update own artwork images" ON storage.objects;
+CREATE POLICY "Artists update own artwork images"
+  ON storage.objects FOR UPDATE
+  USING (
+    bucket_id = 'artist-images'
+    AND (storage.foldername(name))[1] = 'artist-artworks'
+    AND EXISTS (
+      SELECT 1 FROM public.artists
+      WHERE user_id = auth.uid()
+        AND id::text = (storage.foldername(name))[2]
+    )
+  );
+
+DROP POLICY IF EXISTS "Artists delete own artwork images" ON storage.objects;
+CREATE POLICY "Artists delete own artwork images"
+  ON storage.objects FOR DELETE
+  USING (
+    bucket_id = 'artist-images'
+    AND (storage.foldername(name))[1] = 'artist-artworks'
+    AND EXISTS (
+      SELECT 1 FROM public.artists
+      WHERE user_id = auth.uid()
+        AND id::text = (storage.foldername(name))[2]
+    )
+  );
