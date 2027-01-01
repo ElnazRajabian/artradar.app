@@ -72,6 +72,8 @@ export interface ArtistArtwork {
   image_url: string
   sort_order: number
   created_at: string
+  /** Optional taste style. Present only after supabase/add-artwork-style.sql is applied. */
+  style?: string | null
 }
 
 export interface Event {

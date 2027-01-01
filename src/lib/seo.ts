@@ -262,6 +262,7 @@ export function buildLlmsTxt(): string {
     { path: '/galleries', desc: 'Searchable directory of galleries, museums, and libraries' },
     { path: '/events', desc: 'Exhibitions, talks, workshops, openings, and performances calendar' },
     { path: '/artists', desc: 'Artist profiles with bios and linked exhibitions' },
+    { path: '/taste', desc: 'Find your art taste — swipe a sample collection of open-access artworks' },
     { path: '/news', desc: 'Art news and editorial updates from the UAE art scene' },
     { path: '/collaboration/open-calls', desc: 'Open calls for artists and curators' },
     { path: '/collaboration/competitions', desc: 'Art competitions across UAE and MENA' },
