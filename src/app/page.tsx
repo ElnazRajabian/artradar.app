@@ -82,6 +82,7 @@ async function getHomeData(params: HomeSearchParams) {
       area: params.event_area,
       event_type: params.event_type,
       status: params.event_status,
+      exclude_workshops: !params.event_type,
       limit: 24,
     }),
     supabase.from('artists').select('*').order('name').limit(24),

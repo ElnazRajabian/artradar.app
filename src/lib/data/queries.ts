@@ -211,6 +211,7 @@ export async function fetchThisWeekEvents() {
     .select('*, gallery:galleries(id, name, slug, area), event_artists(artist:artists(id, name, slug))')
     .gte('start_date', sevenDaysAgo)
     .lte('start_date', now)
+    .or('event_type.is.null,event_type.neq.workshop')
     .order('start_date', { ascending: false })
     .limit(12)
 
@@ -278,6 +279,8 @@ export async function fetchFilteredEvents(params: {
   event_type?: string
   status?: string
   limit?: number
+  /** Keep workshops on the dedicated Workshops view; hide them from general calendars. */
+  exclude_workshops?: boolean
 }) {
   const supabase = await createPublicDataClient()
   const now = new Date().toISOString()
@@ -298,7 +301,11 @@ export async function fetchFilteredEvents(params: {
     query = query.or('end_date.lt.' + now + ',and(end_date.is.null,start_date.lt.' + now + ')')
   }
 
-  if (params.event_type) query = query.eq('event_type', params.event_type as EventType)
+  if (params.event_type) {
+    query = query.eq('event_type', params.event_type as EventType)
+  } else if (params.exclude_workshops) {
+    query = query.or('event_type.is.null,event_type.neq.workshop')
+  }
   if (params.q) query = query.ilike('title', `%${params.q}%`)
   if (params.area) query = query.eq('gallery.area', params.area)
   if (params.limit) query = query.limit(params.limit)
