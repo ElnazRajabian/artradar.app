@@ -13,9 +13,11 @@ interface FilterBarProps {
   paramPrefix?: string
   /** Base path for the filter (default: /galleries or /events). Use '/' for home. */
   basePath?: string
+  /** Events page default: show upcoming and past editions together. */
+  defaultEventStatus?: string
 }
 
-export function FilterBar({ mode, paramPrefix = '', basePath }: FilterBarProps) {
+export function FilterBar({ mode, paramPrefix = '', basePath, defaultEventStatus = 'upcoming' }: FilterBarProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const path = basePath ?? (mode === 'galleries' ? '/galleries' : '/events')
@@ -124,9 +126,10 @@ export function FilterBar({ mode, paramPrefix = '', basePath }: FilterBarProps) 
 
             <div className="min-w-[130px]">
               <Select
-                value={getParam('status') || 'upcoming'}
-                onChange={(e) => updateParam('status', e.target.value)}
+                value={getParam('status') || defaultEventStatus}
+                onChange={(e) => updateParam('status', e.target.value === defaultEventStatus ? '' : e.target.value)}
               >
+                {defaultEventStatus === '' && <option value="">Upcoming & past</option>}
                 <option value="upcoming">Upcoming</option>
                 <option value="active">On Now</option>
                 <option value="past">Past Events</option>
