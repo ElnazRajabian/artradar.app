@@ -138,7 +138,7 @@ export default async function GalleryProfilePage({ params }: Props) {
             {liveEvents.length > 0 && (
               <div>
                 <div className="flex items-center gap-2 mb-4">
-                  <span className="inline-block w-2 h-2 rounded-full bg-teal-500 animate-pulse" />
+                  <span className="inline-block w-2 h-2 rounded-full bg-primary animate-pulse" />
                   <h2 className="type-h2">On Now</h2>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

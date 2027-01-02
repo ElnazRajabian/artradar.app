@@ -2,10 +2,10 @@
   --taste-cream: #ece3d5;
   --taste-orange: #f34b21;
   --taste-ink: #2a2420;
-  background: var(--taste-cream);
+  background: transparent;
   color: var(--taste-ink);
   font-family: var(--font-dm-sans), 'DM Sans', sans-serif;
-  min-height: calc(100dvh - 4rem);
+  min-height: calc(100dvh - 4.75rem);
 }
 
 .taste-app h1,

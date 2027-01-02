@@ -55,7 +55,7 @@ export default async function ArtistsPage({ searchParams }: Props) {
           </Link>
           <Link
             href="/artists/join"
-            className="inline-flex h-9 items-center justify-center rounded-lg border border-gold-600 bg-gold-500 px-4 text-sm font-medium text-white hover:bg-gold-600"
+            className="radar-btn radar-btn-primary h-10 px-5 text-xs"
           >
             Create your artist profile
           </Link>

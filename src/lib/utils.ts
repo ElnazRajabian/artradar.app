@@ -97,12 +97,12 @@ export const EVENT_TYPE_CONFIG: Record<
   EventType,
   { label: string; short?: string; bg: string; color: string }
 > = {
-  exhibition: { label: 'Exhibition', short: 'Exhib', bg: 'bg-ink-100', color: 'text-ink-800 border-ink-200' },
-  talk: { label: 'Talk', bg: 'bg-gold-50', color: 'text-gold-800 border-gold-200' },
-  art_fair: { label: 'Art Fair', bg: 'bg-terracotta-50', color: 'text-terracotta-800 border-terracotta-200' },
-  workshop: { label: 'Workshop', bg: 'bg-ink-50', color: 'text-ink-700 border-ink-200' },
-  opening: { label: 'Opening', bg: 'bg-gold-100', color: 'text-gold-900 border-gold-300' },
-  performance: { label: 'Performance', bg: 'bg-ink-100', color: 'text-ink-800 border-ink-200' },
+  exhibition: { label: 'Exhibition', short: 'Exhib', bg: 'bg-card', color: 'text-ink-900 border-ink-200' },
+  talk: { label: 'Talk', bg: 'bg-card', color: 'text-ink-900 border-ink-200' },
+  art_fair: { label: 'Art Fair', bg: 'bg-card', color: 'text-ink-900 border-ink-200' },
+  workshop: { label: 'Workshop', bg: 'bg-card', color: 'text-ink-900 border-ink-200' },
+  opening: { label: 'Opening', bg: 'bg-card', color: 'text-ink-900 border-ink-200' },
+  performance: { label: 'Performance', bg: 'bg-card', color: 'text-ink-900 border-ink-200' },
 }
 
 export const COLLABORATION_CATEGORIES: { value: CollaborationCategory; label: string }[] = [
@@ -122,19 +122,19 @@ export const COLLABORATION_REGION_CONFIG: Record<
   CollaborationRegion,
   { label: string; bg: string; color: string }
 > = {
-  gcc: { label: 'GCC', bg: 'bg-gold-100', color: 'text-gold-900 border-gold-300' },
-  europe: { label: 'EUROPE', bg: 'bg-ink-100', color: 'text-ink-900 border-ink-300' },
-  usa: { label: 'USA', bg: 'bg-terracotta-100', color: 'text-terracotta-900 border-terracotta-300' },
-  canada: { label: 'CANADA', bg: 'bg-teal-50', color: 'text-teal-900 border-teal-300' },
+  gcc: { label: 'GCC', bg: 'bg-card', color: 'text-ink-900 border-ink-200' },
+  europe: { label: 'EUROPE', bg: 'bg-card', color: 'text-ink-900 border-ink-200' },
+  usa: { label: 'USA', bg: 'bg-card', color: 'text-ink-900 border-ink-200' },
+  canada: { label: 'CANADA', bg: 'bg-card', color: 'text-ink-900 border-ink-200' },
 }
 
 export const COLLABORATION_CATEGORY_CONFIG: Record<
   CollaborationCategory,
   { label: string; bg: string; color: string }
 > = {
-  open_call: { label: 'Open Call', bg: 'bg-gold-50', color: 'text-gold-800 border-gold-200' },
-  competition: { label: 'Competition', bg: 'bg-terracotta-50', color: 'text-terracotta-800 border-terracotta-200' },
-  prize: { label: 'Prize', bg: 'bg-teal-50', color: 'text-teal-800 border-teal-200' },
+  open_call: { label: 'Open Call', bg: 'bg-card', color: 'text-ink-900 border-ink-200' },
+  competition: { label: 'Competition', bg: 'bg-card', color: 'text-ink-900 border-ink-200' },
+  prize: { label: 'Prize', bg: 'bg-card', color: 'text-ink-900 border-ink-200' },
 }
 
 export function isDeadlineOpen(deadline: string | null): boolean {

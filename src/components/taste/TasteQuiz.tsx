@@ -207,8 +207,12 @@ export function TasteQuiz({
 
   return (
     <div className="max-w-lg mx-auto px-4 py-12 sm:py-16">
-      <p className="text-xs uppercase tracking-[0.16em] text-[#F34B21] font-semibold mb-3">Art Radar</p>
-      <h1 className="taste-heading text-4xl sm:text-5xl leading-tight mb-4">Find your art taste</h1>
+      <p className="radar-kicker mb-4">
+        <span className="dot" aria-hidden />
+        Art Radar
+      </p>
+      <h1 className="type-h1 mb-2">Find your art taste</h1>
+      <span className="radar-rule mb-5" aria-hidden />
       <p className="text-base leading-relaxed text-[#2A2420]/80 mb-4">
         A short, friendly swipe through artworks. Like what stays with you. Skip what does not. No account needed.
       </p>
@@ -221,7 +225,7 @@ export function TasteQuiz({
         <button
           type="button"
           onClick={() => setStep('styles')}
-          className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#F34B21] px-6 text-[#ECE3D5] font-medium"
+          className="radar-btn radar-btn-primary"
         >
           Start the quiz
         </button>
@@ -229,7 +233,7 @@ export function TasteQuiz({
           <button
             type="button"
             onClick={() => setStep('results')}
-            className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#2A2420]/25 px-6 font-medium"
+            className="radar-btn radar-btn-ghost"
           >
             See my saved results
           </button>

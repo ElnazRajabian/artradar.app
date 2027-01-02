@@ -7,7 +7,7 @@ import { Footer } from '@/components/layout/Footer'
 import { JsonLd } from '@/components/seo/JsonLd'
 import Script from 'next/script'
 import { cn } from '@/lib/utils'
-import { notoSerif } from '@/lib/fonts'
+import { dmSans, leagueSpartan } from '@/lib/fonts'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, organizationSchema, websiteSchema } from '@/lib/seo'
 import { ServiceWorkerRegister } from '@/components/pwa/ServiceWorkerRegister'
 
@@ -75,7 +75,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={cn('light font-sans', notoSerif.variable)} suppressHydrationWarning>
+    <html lang="en" className={cn('light font-sans', leagueSpartan.variable, dmSans.variable)} suppressHydrationWarning>
       <body className="min-h-screen flex flex-col bg-background text-foreground overflow-x-hidden">
         {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && (
           <>
@@ -97,7 +97,7 @@ export default function RootLayout({
           </>
         )}
         <JsonLd data={[organizationSchema(), websiteSchema()]} />
-        <Suspense fallback={<div className="sticky top-0 z-50 h-16 border-b border-ink-200 bg-cream/95" />}>
+        <Suspense fallback={<div className="sticky top-0 z-50 h-[76px] bg-cream/90" />}>
           <Navbar />
         </Suspense>
         <main className="flex-1 w-full min-w-0">

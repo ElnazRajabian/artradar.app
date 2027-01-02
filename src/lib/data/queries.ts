@@ -4,9 +4,37 @@ import { createPublicDataClient } from '@/lib/supabase/server'
 import type { MapGallery, MapEvent } from '@/components/map/MapView'
 import type { Event, EventType, Gallery, NewsPost, Collaboration, CollaborationCategory, CollaborationAttachment, CollaborationRegion, Artist } from '@/types'
 import { isPublicArtist } from '@/lib/artists/visibility'
-import { PREVIEW_REAL_ARTISTS, getPreviewArtistBySlug, isSampleArtistId } from '@/lib/artists/preview-real-artists'
+import { PREVIEW_ARTISTS, PREVIEW_REAL_ARTISTS, getPreviewArtistBySlug, isSampleArtistId } from '@/lib/artists/preview-real-artists'
 
 const PUBLIC_REVALIDATE_SECONDS = 60
+
+export const getPublicCounts = unstable_cache(
+  async () => {
+    const supabase = await createPublicDataClient()
+    const [galleriesRes, artistsRes, eventsRes, collaborationsRes] = await Promise.all([
+      supabase.from('galleries').select('id'),
+      supabase.from('artists').select('id, approval_status'),
+      supabase.from('events').select('id'),
+      supabase.from('collaborations').select('id'),
+    ])
+
+    const dbArtists = ((artistsRes.data || []) as Pick<Artist, 'id' | 'approval_status'>[]).filter(
+      (artist) => !artist.approval_status || artist.approval_status === 'approved'
+    )
+    const publicArtists = PREVIEW_REAL_ARTISTS
+      ? dbArtists.filter((artist) => !isSampleArtistId(artist.id)).length + PREVIEW_ARTISTS.length
+      : dbArtists.length
+
+    return {
+      venues: galleriesRes.data?.length ?? 0,
+      artists: publicArtists,
+      events: eventsRes.data?.length ?? 0,
+      collaborations: collaborationsRes.data?.length ?? 0,
+    }
+  },
+  ['public-counts'],
+  { revalidate: PUBLIC_REVALIDATE_SECONDS, tags: ['galleries', 'artists', 'events', 'collaborations'] }
+)
 
 export const getGalleryEventCounts = unstable_cache(
   async () => {

@@ -19,7 +19,7 @@ export function CollaborationRegionBadges({ regions, size = 'md', className }: P
           <span
             key={region}
             className={cn(
-              'inline-flex items-center rounded border font-bold uppercase tracking-wide',
+              'radar-pill',
               config.bg,
               config.color,
               size === 'sm' ? 'text-[10px] px-1.5 py-0.5' : 'text-xs px-2 py-0.5'

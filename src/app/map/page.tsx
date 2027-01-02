@@ -41,11 +41,11 @@ export default async function MapPage() {
 
       <div className="flex flex-wrap gap-4 mb-4 text-sm">
         <span className="inline-flex items-center gap-2 text-ink-600">
-          <span className="w-3 h-3 rounded-full bg-[#2563eb] border border-white shadow" />
+          <span className="w-3 h-3 rounded-full bg-primary border border-card shadow" />
           Galleries ({galleries.length})
         </span>
         <span className="inline-flex items-center gap-2 text-ink-600">
-          <span className="w-3 h-3 rounded-full bg-[#c8891a] border border-white shadow" />
+          <span className="w-3 h-3 rounded-full bg-ink-900 border border-card shadow" />
           Events ({events.length})
         </span>
       </div>

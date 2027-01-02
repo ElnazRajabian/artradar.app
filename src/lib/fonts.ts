@@ -1,5 +1,19 @@
+import { DM_Sans, League_Spartan } from 'next/font/google'
 import localFont from 'next/font/local'
 
+export const leagueSpartan = League_Spartan({
+  subsets: ['latin'],
+  variable: '--font-league-spartan',
+  display: 'swap',
+})
+
+export const dmSans = DM_Sans({
+  subsets: ['latin'],
+  variable: '--font-dm-sans',
+  display: 'swap',
+})
+
+/** Kept for any leftover local serif usage; public UI now uses League Spartan + DM Sans. */
 export const notoSerif = localFont({
   src: [
     { path: '../fonts/noto-serif/noto-serif-latin-300-normal.woff2', weight: '300', style: 'normal' },

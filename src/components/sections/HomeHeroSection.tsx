@@ -1,137 +1,114 @@
 import Link from 'next/link'
-import {
-  Buildings,
-  Gallery,
-  Building4,
-  Book1,
-  Calendar,
-  Brush,
-  Profile2User,
-  DocumentText,
-  Map1,
-  MessageTime,
-  type Icon,
-} from 'iconsax-react'
-import { GALLERY_TYPES } from '@/lib/utils'
-import type { GalleryType } from '@/types'
+import Image from 'next/image'
+import { Logo } from '@/components/brand/Logo'
+import { getPlaceholderImage } from '@/lib/utils'
+import type { Gallery } from '@/types'
 
-const GALLERY_CATEGORY_ICONS: Record<GalleryType, Icon> = {
-  gallery: Gallery,
-  museum: Building4,
-  library: Book1,
+interface HomeHeroSectionProps {
+  stats: {
+    venues: number
+    artists: number
+    events: number
+  }
+  galleries: Gallery[]
 }
 
-const GALLERY_CATEGORIES = GALLERY_TYPES.map((t) => ({
-  href: `/galleries?type=${t.value}`,
-  label: t.label,
-  type: t.value,
-}))
+export function HomeHeroSection({ stats, galleries }: HomeHeroSectionProps) {
+  const strip = galleries.filter((gallery) => gallery.cover_image_url).slice(0, 8)
+  const fallbackStrip = strip.length > 0 ? strip : galleries.slice(0, 8)
 
-const TOP_ROUTES = [
-  { href: '/galleries', label: 'Galleries', icon: Buildings },
-  { href: '/events', label: 'Events', icon: Calendar },
-  { href: '/events?event_type=workshop', label: 'Workshops', icon: Brush },
-  { href: '/artists', label: 'Artists', icon: Profile2User },
-  { href: '/news', label: 'News', icon: DocumentText },
-  { href: '/map', label: 'Map', icon: Map1 },
-  { href: '/timeline', label: 'Timeline', icon: MessageTime },
-] as const
-
-const iconProps = { size: 22, color: 'currentColor', variant: 'Linear' as const }
-
-function CategoryBox({
-  href,
-  label,
-  icon: Icon,
-}: {
-  href: string
-  label: string
-  icon: Icon
-}) {
   return (
-    <Link
-      href={href}
-      className="group flex flex-col items-center justify-center gap-2.5 w-24 sm:w-28 py-4 px-3 rounded-lg border border-white/40 bg-white/25 backdrop-blur-md text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.35)] hover:border-white/60 hover:bg-white/35 transition-colors"
-    >
-      <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-white/20 text-white group-hover:bg-white/30 transition-colors">
-        <Icon {...iconProps} />
-      </span>
-      <span className="text-sm font-medium text-center">{label}</span>
-    </Link>
-  )
-}
-
-function NavPill({
-  href,
-  label,
-  icon: Icon,
-}: {
-  href: string
-  label: string
-  icon: Icon
-}) {
-  return (
-    <Link
-      href={href}
-      className="group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full border border-white/40 bg-white/25 backdrop-blur-md text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.35)] hover:border-white/60 hover:bg-white/35 transition-colors"
-    >
-      <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/20 text-white group-hover:bg-white/30 transition-colors">
-        <Icon {...iconProps} />
-      </span>
-      <span className="text-sm font-medium">{label}</span>
-    </Link>
-  )
-}
-
-export function HomeHeroSection() {
-  return (
-    <section className="relative overflow-hidden border-b border-ink-200">
-      <div className="absolute inset-0" aria-hidden>
-        {/* Served as-is from /public — no Next.js image optimization */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/hero-gallery.png"
-          alt="Contemporary art gallery interior in Dubai"
-          className="absolute inset-0 h-full w-full object-cover object-center"
+    <>
+      <section className="relative overflow-x-clip">
+        <div
+          className="radar-glow"
+          style={{ width: 'min(96vw, 1100px)', top: 'calc(min(96vw, 1100px) / -2)', right: 'calc(min(96vw, 1100px) / -2.4)' }}
+          aria-hidden
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-ink-950/80 via-ink-950/65 to-ink-950/55" />
-      </div>
+        <div className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-6 sm:pt-16 pb-10 sm:pb-16">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] items-center gap-6 lg:gap-12">
+            <div className="grid gap-4 sm:gap-6 content-start">
+              <p className="radar-kicker">
+                <span className="dot" aria-hidden />
+                Art discovery and experiences
+              </p>
+              <h1 className="font-display font-extrabold uppercase text-primary leading-[0.86] tracking-[-0.005em] text-[clamp(3rem,8.4vw,8.25rem)]">
+                <span className="block">Art</span>
+                <span className="block">Radar</span>
+              </h1>
+              <span className="radar-rule !mt-0 w-[5.5rem]" aria-hidden />
+              <p className="text-[clamp(1.15rem,1.7vw,1.5rem)] leading-snug text-ink-900 max-w-[36ch]">
+                Art Radar is a free directory of galleries, exhibitions, artists, and art prizes across Dubai, Abu Dhabi, and the wider MENA region — built for collectors, curators, and anyone exploring the UAE art scene.
+              </p>
+              <p className="font-display text-sm font-semibold uppercase tracking-[0.18em] text-ink-500">
+                Keep art on your radar.
+              </p>
+              <div className="flex flex-col sm:flex-row flex-wrap gap-3 pr-16 sm:pr-0">
+                <Link href="/events" className="radar-btn radar-btn-primary w-full sm:w-auto">
+                  See what&apos;s on
+                </Link>
+                <Link href="/taste" className="radar-btn radar-btn-ghost w-full sm:w-auto">
+                  Find your taste
+                </Link>
+              </div>
+              <p className="font-display text-[13px] font-semibold uppercase tracking-[0.22em] text-ink-500">
+                Dubai · Abu Dhabi
+              </p>
+            </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-        <div className="text-center mb-8 sm:mb-10">
-          <h1 className="font-serif text-[clamp(3rem,12vw,4.5rem)] leading-[1.08] tracking-[-0.025em] font-normal text-white sm:text-display mb-3">
-            Your Guide to MENA Art Scene
-          </h1>
-          <p className="type-lead-sm text-white/95 max-w-2xl mx-auto font-medium">
-            Art Radar is a free directory of galleries, exhibitions, artists, and art prizes across Dubai, Abu Dhabi, and the wider MENA region — built for collectors, curators, and anyone exploring the UAE art scene.
-          </p>
-          <p className="type-lead-sm text-white/80 max-w-2xl mx-auto mt-3">
-            Discover what&apos;s on, filter by area or event type, and explore with confidence.
-          </p>
-          <div className="w-24 h-px bg-white/50 mx-auto mt-5" />
-        </div>
-
-        <div className="space-y-5">
-          <div>
-            <p className="type-eyebrow !text-white text-center mb-3">Gallery categories</p>
-            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-              {GALLERY_CATEGORIES.map((cat) => {
-                const Icon = GALLERY_CATEGORY_ICONS[cat.type]
-                return <CategoryBox key={cat.href} href={cat.href} label={cat.label} icon={Icon} />
-              })}
+            <div className="relative grid place-items-center aspect-square max-w-[168px] sm:max-w-[280px] lg:max-w-[540px] w-full justify-self-center lg:justify-self-end order-first lg:order-none">
+              <div className="absolute inset-[-14%]" aria-hidden>
+                {[34, 56, 78, 100].map((size, i) => (
+                  <span
+                    key={size}
+                    className="absolute inset-0 m-auto rounded-full border border-primary/45"
+                    style={{ width: `${size}%`, height: `${size}%`, opacity: 0.55 - i * 0.1 }}
+                  />
+                ))}
+              </div>
+              <Logo variant="mark" className="relative [&_.logo-mark]:h-16 [&_.logo-mark]:w-16 sm:[&_.logo-mark]:h-[7.5rem] sm:[&_.logo-mark]:w-[7.5rem] lg:[&_.logo-mark]:h-40 lg:[&_.logo-mark]:w-40 drop-shadow-[0_30px_40px_rgb(243_75_33_/_0.35)]" />
             </div>
           </div>
 
-          <div>
-            <p className="type-eyebrow !text-white text-center mb-3">Explore</p>
-            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-              {TOP_ROUTES.map((route) => (
-                <NavPill key={route.href} href={route.href} label={route.label} icon={route.icon} />
-              ))}
+          <div className="grid grid-cols-3 gap-4 sm:gap-6 mt-12 sm:mt-16 pt-6 border-t border-primary/40">
+            <div>
+              <b className="block font-display font-bold text-[clamp(2rem,4vw,3.5rem)] leading-none text-ink-900">{stats.venues}</b>
+              <span className="block mt-2 text-sm text-ink-500">galleries, museums and libraries</span>
+            </div>
+            <div>
+              <b className="block font-display font-bold text-[clamp(2rem,4vw,3.5rem)] leading-none text-ink-900">{stats.artists}</b>
+              <span className="block mt-2 text-sm text-ink-500">artist profiles</span>
+            </div>
+            <div>
+              <b className="block font-display font-bold text-[clamp(2rem,4vw,3.5rem)] leading-none text-ink-900">{stats.events}</b>
+              <span className="block mt-2 text-sm text-ink-500">events on the calendar</span>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      {fallbackStrip.length > 0 && (
+        <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory px-5 sm:px-8 lg:px-12 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {fallbackStrip.map((gallery) => (
+            <Link
+              key={gallery.id}
+              href={`/galleries/${gallery.slug}`}
+              className="relative snap-start shrink-0 w-[min(72vw,280px)] overflow-hidden rounded-lg bg-ink-100"
+            >
+              <Image
+                src={gallery.cover_image_url || getPlaceholderImage('gallery', gallery.slug)}
+                alt={gallery.name}
+                width={560}
+                height={760}
+                className="h-[clamp(300px,34vw,480px)] w-full object-cover"
+              />
+              <span className="absolute inset-x-0 bottom-0 px-4 pb-3.5 pt-12 text-[13px] leading-snug text-cream bg-gradient-to-t from-ink-950/70 to-transparent">
+                {gallery.name}
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </>
   )
 }
