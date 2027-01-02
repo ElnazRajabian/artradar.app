@@ -38,9 +38,6 @@ export function HomeHeroSection({ stats, galleries }: HomeHeroSectionProps) {
               </h1>
               <span className="radar-rule !mt-0 w-[5.5rem]" aria-hidden />
               <p className="text-[clamp(1.15rem,1.7vw,1.5rem)] leading-snug text-ink-900 max-w-[36ch]">
-                Art Radar is a free directory of galleries, exhibitions, artists, and art prizes across Dubai, Abu Dhabi, and the wider MENA region — built for collectors, curators, and anyone exploring the UAE art scene.
-              </p>
-              <p className="font-display text-sm font-semibold uppercase tracking-[0.18em] text-ink-500">
                 Keep art on your radar.
               </p>
               <div className="flex flex-col sm:flex-row flex-wrap gap-3 pr-16 sm:pr-0">
