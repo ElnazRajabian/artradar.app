@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient, createClient } from '@/lib/supabase/server'
-import { MIN_ARTWORKS, parseOptionalYear } from '@/lib/artists/artworks'
+import { MIN_ARTWORKS, parseOptionalPrice, parseOptionalYear } from '@/lib/artists/artworks'
 import { saveArtistImage } from '@/lib/artists/storage'
+import {
+  artistImageBytesError,
+  artworkFieldsError,
+  storedArtworkTitle,
+} from '@/lib/artists/validation'
 
 export const runtime = 'nodejs'
 
@@ -33,10 +38,18 @@ export async function POST(request: NextRequest) {
 
   const form = await request.formData()
   const file = form.get('image')
-  const title = asString(form.get('title'))
-  if (!(file instanceof File) || file.size === 0 || !title) {
-    return NextResponse.json({ error: 'Each artwork needs an image and a title.' }, { status: 400 })
+  const title = storedArtworkTitle(asString(form.get('title')))
+  const medium = asString(form.get('medium'))
+  const dimensions = asString(form.get('dimensions'))
+  if (!(file instanceof File) || file.size === 0) {
+    return NextResponse.json({ error: 'Each artwork needs an image.' }, { status: 400 })
   }
+  const imageError = await artistImageBytesError(file, 'Artwork image')
+  if (imageError) return NextResponse.json({ error: imageError }, { status: 400 })
+  const fieldsError = artworkFieldsError({ medium, dimensions })
+  if (fieldsError) return NextResponse.json({ error: fieldsError }, { status: 400 })
+  const priceResult = parseOptionalPrice(asString(form.get('price')), asString(form.get('price_currency')))
+  if (priceResult.error) return NextResponse.json({ error: priceResult.error }, { status: 400 })
 
   const admin = await createAdminClient()
   const { data: existing } = await admin
@@ -55,8 +68,10 @@ export async function POST(request: NextRequest) {
       artist_id: artist.id,
       title,
       year: parseOptionalYear(asString(form.get('year'))),
-      medium: asString(form.get('medium')) || null,
-      dimensions: asString(form.get('dimensions')) || null,
+      medium,
+      dimensions,
+      price: priceResult.price,
+      price_currency: priceResult.currency,
       image_url: imageUrl,
       sort_order: existing?.length || 0,
     })
@@ -74,10 +89,16 @@ export async function PATCH(request: NextRequest) {
 
   const form = await request.formData()
   const artworkId = asString(form.get('id'))
-  const title = asString(form.get('title'))
-  if (!artworkId || !title) {
-    return NextResponse.json({ error: 'Artwork id and title are required.' }, { status: 400 })
+  const title = storedArtworkTitle(asString(form.get('title')))
+  const medium = asString(form.get('medium'))
+  const dimensions = asString(form.get('dimensions'))
+  if (!artworkId) {
+    return NextResponse.json({ error: 'Artwork id is required.' }, { status: 400 })
   }
+  const fieldsError = artworkFieldsError({ medium, dimensions })
+  if (fieldsError) return NextResponse.json({ error: fieldsError }, { status: 400 })
+  const priceResult = parseOptionalPrice(asString(form.get('price')), asString(form.get('price_currency')))
+  if (priceResult.error) return NextResponse.json({ error: priceResult.error }, { status: 400 })
 
   const admin = await createAdminClient()
   const { data: current } = await admin
@@ -92,6 +113,8 @@ export async function PATCH(request: NextRequest) {
   let imageUrl = current.image_url as string
   const file = form.get('image')
   if (file instanceof File && file.size > 0) {
+    const imageError = await artistImageBytesError(file, 'Artwork image')
+    if (imageError) return NextResponse.json({ error: imageError }, { status: 400 })
     const uploaded = await saveArtistImage({ artistId: artist.id, file, kind: 'artwork', artworkId })
     if (!uploaded) return NextResponse.json({ error: 'Could not upload the artwork.' }, { status: 500 })
     imageUrl = uploaded
@@ -102,8 +125,10 @@ export async function PATCH(request: NextRequest) {
     .update({
       title,
       year: parseOptionalYear(asString(form.get('year'))),
-      medium: asString(form.get('medium')) || null,
-      dimensions: asString(form.get('dimensions')) || null,
+      medium,
+      dimensions,
+      price: priceResult.price,
+      price_currency: priceResult.currency,
       image_url: imageUrl,
     })
     .eq('id', artworkId)

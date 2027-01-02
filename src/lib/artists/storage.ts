@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { isMockMode } from '@/lib/mock/enabled'
+import { artistImageBytesError } from '@/lib/artists/validation'
 
 function fileExt(file: File): string {
   return file.name.includes('.') ? file.name.split('.').pop() || 'jpg' : 'jpg'
@@ -11,6 +12,12 @@ export async function saveArtistImage(opts: {
   kind: 'profile' | 'artwork'
   artworkId?: string
 }): Promise<string | null> {
+  const imageError = await artistImageBytesError(opts.file, opts.kind === 'profile' ? 'Profile photo' : 'Artwork image')
+  if (imageError) {
+    console.error('artist image rejected:', imageError)
+    return null
+  }
+
   const ext = fileExt(opts.file)
 
   if (isMockMode()) {

@@ -7,7 +7,7 @@ import type { TasteArtwork } from './types'
 
 type ArtworkRow = ArtistArtwork & {
   style?: string | null
-  artist?: Pick<Artist, 'id' | 'name' | 'slug' | 'approval_status' | 'bio' | 'profile_image_url'> | null
+  artist?: Pick<Artist, 'id' | 'name' | 'slug' | 'approval_status' | 'bio' | 'profile_image_url' | 'open_to_collaboration'> | null
 }
 
 function isPortraitUrl(imageUrl: string, profileImageUrl?: string | null): boolean {
@@ -21,7 +21,7 @@ export async function fetchApprovedTasteArtworks(): Promise<TasteArtwork[]> {
   const supabase = await createPublicDataClient()
   const { data, error } = await supabase
     .from('artist_artworks')
-    .select('*, artist:artists(id, name, slug, approval_status, bio, profile_image_url)')
+    .select('*, artist:artists(id, name, slug, approval_status, bio, profile_image_url, open_to_collaboration)')
     .order('sort_order')
 
   if (error) {
@@ -35,6 +35,7 @@ export async function fetchApprovedTasteArtworks(): Promise<TasteArtwork[]> {
   for (const row of (data || []) as ArtworkRow[]) {
     const artist = row.artist
     if (!artist || !isPublicArtist(artist) || !row.image_url) continue
+    if (!artist.open_to_collaboration) continue
     if (PREVIEW_REAL_ARTISTS && isSampleArtistId(artist.id)) continue
     if (isPortraitUrl(row.image_url, artist.profile_image_url)) continue
     if (seenImages.has(row.image_url)) continue
@@ -51,7 +52,7 @@ export async function fetchApprovedTasteArtworks(): Promise<TasteArtwork[]> {
       artistId: artist.id,
       artistSlug: artist.slug,
       artistName: artist.name,
-      title: row.title,
+      title: row.title?.trim() || 'Untitled',
       year: row.year,
       medium: row.medium,
       dimensions: row.dimensions,

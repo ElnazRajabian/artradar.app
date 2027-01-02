@@ -40,7 +40,7 @@ export function getSampleTasteArtworks(): TasteArtwork[] {
 
 /**
  * Quiz deck:
- * - real approved Art Radar artworks first
+ * - real approved Art Radar artworks from artists who are open to collaboration
  * - sample collection fills in until 15 real artworks exist
  * Future artist-profile artworks should be added inside fetchApprovedTasteArtworks.
  */
