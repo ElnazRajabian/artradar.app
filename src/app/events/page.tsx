@@ -76,6 +76,7 @@ async function EventsGrid({ searchParams }: Props) {
     q: params.q,
     area: params.area,
     event_type: params.event_type,
+    exclude_workshops: !params.event_type,
     limit: 24,
   }
   const filtered = hasActiveFilters(params)
