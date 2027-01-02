@@ -91,7 +91,7 @@ export function ArtistProfileEditor({ artist, artworks }: { artist: Artist; artw
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
           <p className="type-eyebrow text-primary mb-2">Artists</p>
-          <h1 className="font-serif text-3xl text-ink-900">Your artist profile</h1>
+          <h1 className="type-h1">Your artist profile</h1>
           <p className="text-ink-500 text-sm mt-1">Update the details shown on Art Radar.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -200,7 +200,7 @@ export function ArtistProfileEditor({ artist, artworks }: { artist: Artist; artw
               className="w-4 h-4 accent-gold-500"
             />
             <Label htmlFor="open_collab" className="mb-0 flex items-center gap-1">
-              <Users size={14} className="text-green-600" />
+              <Users size={14} className="text-primary" />
               Open to collaboration
             </Label>
           </div>

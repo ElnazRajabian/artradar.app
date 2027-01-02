@@ -12,17 +12,20 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, description, eyebrow, className, dark }: PageHeaderProps) {
   return (
-    <header className={cn('mb-8 sm:mb-10', className)}>
+    <header className={cn('relative mb-10 sm:mb-12', className)}>
       {eyebrow && (
-        <p className={cn('type-eyebrow mb-3', dark ? 'text-gold-400' : 'text-primary')}>{eyebrow}</p>
+        <p className={cn('radar-kicker mb-4', dark && 'text-primary')}>
+          <span className="dot" aria-hidden />
+          {eyebrow}
+        </p>
       )}
-      <h1 className={cn('type-h1', dark ? 'text-white' : 'text-ink-900')}>{title}</h1>
+      <h1 className={cn('type-h1', dark ? 'text-primary' : 'text-primary')}>{title}</h1>
+      <span className="radar-rule" aria-hidden />
       {description && (
-        <p className={cn('type-lead mt-3 max-w-2xl', dark ? 'text-ink-300' : 'text-ink-600')}>
+        <p className={cn('type-lead mt-5 max-w-2xl', dark ? 'text-ink-300' : 'text-ink-600')}>
           {description}
         </p>
       )}
-      <div className={cn('gold-divider mt-5', description ? 'w-28' : 'w-20')} />
     </header>
   )
 }
@@ -34,27 +37,40 @@ interface SectionHeaderProps {
   linkLabel?: string
   dark?: boolean
   className?: string
+  index?: string
+  kicker?: string
 }
 
-export function SectionHeader({ title, subtitle, linkHref, linkLabel, dark, className }: SectionHeaderProps) {
+export function SectionHeader({
+  title,
+  subtitle,
+  linkHref,
+  linkLabel,
+  dark,
+  className,
+  index,
+  kicker,
+}: SectionHeaderProps) {
   return (
-    <div className={cn('flex items-start justify-between flex-wrap gap-3', className)}>
-      <div>
-        <h2 className={cn('type-section-title', dark ? 'text-white' : 'text-ink-900')}>{title}</h2>
-        {subtitle && (
-          <p className={cn('type-lead-sm mt-1.5', dark ? 'text-ink-400' : 'text-ink-500')}>{subtitle}</p>
+    <div className={cn('flex items-end justify-between flex-wrap gap-4', className)}>
+      <div className="max-w-3xl">
+        {(index || kicker) && (
+          <p className="radar-kicker mb-4">
+            {index && <span>{index}</span>}
+            {index && kicker && <span aria-hidden>·</span>}
+            <span className="dot" aria-hidden />
+            {kicker || title}
+          </p>
         )}
-        <div className="gold-divider w-24 mt-3" />
+        <h2 className={cn('type-section-title', dark ? 'text-primary' : 'text-primary')}>{title}</h2>
+        <span className="radar-rule" aria-hidden />
+        {subtitle && (
+          <p className={cn('type-lead-sm mt-5', dark ? 'text-ink-400' : 'text-ink-600')}>{subtitle}</p>
+        )}
       </div>
       {linkHref && linkLabel && (
-        <Link
-          href={linkHref}
-          className={cn(
-            'type-link shrink-0 mt-1',
-            dark ? 'text-gold-400 hover:text-gold-300' : 'text-gold-600 hover:text-gold-700'
-          )}
-        >
-          {linkLabel} <ArrowRight size={14} className="inline -mt-px" />
+        <Link href={linkHref} className="radar-more shrink-0">
+          {linkLabel} <ArrowRight size={14} />
         </Link>
       )}
     </div>

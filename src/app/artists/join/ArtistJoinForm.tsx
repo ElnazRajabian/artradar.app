@@ -170,7 +170,7 @@ export function ArtistJoinForm() {
   if (done) {
     return (
       <div className="bg-card border border-ink-200 rounded-lg p-6 text-center space-y-4">
-        <h2 className="font-serif text-2xl text-ink-900">Profile submitted</h2>
+        <h2 className="type-h2">Profile submitted</h2>
         <p className="text-ink-600 text-sm">
           Thank you. Your artist profile is pending review and will appear on Art Radar after an admin approves it.
         </p>
@@ -187,7 +187,7 @@ export function ArtistJoinForm() {
   }
 
   return (
-    <div className="bg-card border border-ink-200 rounded-lg p-6">
+    <div className="bg-card border border-ink-200 rounded-2xl p-6 sm:p-8 shadow-[var(--shadow-card)]">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
@@ -238,7 +238,7 @@ export function ArtistJoinForm() {
         <div>
           <Label htmlFor="bio">Bio * — {BIO_MIN_WORDS}–{BIO_MAX_WORDS} words</Label>
           <Textarea id="bio" name="bio" rows={5} required value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} />
-          <p className={`text-xs mt-1 ${bioWords > BIO_MAX_WORDS || (bioWords > 0 && bioWords < BIO_MIN_WORDS) ? 'text-red-600' : 'text-ink-500'}`}>
+          <p className={`text-xs mt-1 ${bioWords > BIO_MAX_WORDS || (bioWords > 0 && bioWords < BIO_MIN_WORDS) ? 'text-primary' : 'text-ink-500'}`}>
             {bioWords} / {BIO_MAX_WORDS} words
           </p>
         </div>
@@ -270,7 +270,7 @@ export function ArtistJoinForm() {
             }}
           />
           {photoName && <p className="text-xs text-ink-500 mt-1">{photoName}</p>}
-          {photoError && <p className="text-xs text-red-600 mt-1">{photoError}</p>}
+          {photoError && <p className="text-xs text-primary mt-1">{photoError}</p>}
         </div>
 
         <div>
@@ -283,7 +283,7 @@ export function ArtistJoinForm() {
               className="w-4 h-4 accent-gold-500"
             />
             <Label htmlFor="open_collab" className="mb-0 flex items-center gap-1">
-              <Users size={14} className="text-green-600" />
+              <Users size={14} className="text-primary" />
               Open to collaboration
             </Label>
           </div>
@@ -292,7 +292,7 @@ export function ArtistJoinForm() {
 
         <div className="pt-2 border-t border-ink-200 space-y-4">
           <div>
-            <h2 className="font-serif text-xl text-ink-900">Artworks</h2>
+            <h2 className="type-h3">Artworks</h2>
             <p className="text-sm text-ink-500 mt-1">
               Upload at least {MIN_ARTWORKS} works. Each artwork needs an image, medium, and dimensions. Title, year, and price are optional.
             </p>
@@ -306,7 +306,7 @@ export function ArtistJoinForm() {
                   <button
                     type="button"
                     onClick={() => setArtworks((current) => current.filter((_, i) => i !== index))}
-                    className="text-ink-400 hover:text-red-600"
+                    className="text-ink-400 hover:text-primary"
                     title="Remove artwork"
                   >
                     <Trash2 size={14} />
@@ -323,7 +323,7 @@ export function ArtistJoinForm() {
                   required
                   onChange={(e) => chooseArtworkImage(index, e.target.files?.[0] || null, e.target)}
                 />
-                {artwork.imageError && <p className="text-xs text-red-600 mt-1">{artwork.imageError}</p>}
+                {artwork.imageError && <p className="text-xs text-primary mt-1">{artwork.imageError}</p>}
               </div>
               <div>
                 <Label htmlFor={`artwork_title_${index}`}>Title</Label>
@@ -397,7 +397,7 @@ export function ArtistJoinForm() {
         </div>
 
         {error && (
-          <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">{error}</p>
+          <p className="text-sm text-primary bg-primary/10 border border-primary/30 rounded-lg px-3 py-2">{error}</p>
         )}
 
         <Button type="submit" variant="gold" className="w-full" disabled={loading}>
@@ -415,7 +415,7 @@ export function ArtistJoinHeader() {
         <Logo variant="mark" />
       </div>
       <p className="type-eyebrow text-primary mb-3">Artists</p>
-      <h1 className="font-serif text-3xl text-ink-900">Create your artist profile</h1>
+      <h1 className="type-h1">Create your artist profile</h1>
       <p className="text-ink-500 text-sm mt-2 max-w-md mx-auto">
         Sign up to be listed on Art Radar. Include at least 5 artworks. New profiles are reviewed before they appear publicly.
       </p>

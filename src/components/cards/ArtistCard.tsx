@@ -20,9 +20,9 @@ export function ArtistCard({ artist, className, variant = 'default' }: ArtistCar
           <Image src={imageSrc} alt={artist.name} fill className="object-cover" sizes="40px" />
         </div>
         <div>
-          <p className="text-sm font-medium text-ink-900 group-hover:text-gold-600 transition-colors flex items-center gap-1">
+          <p className="text-sm font-medium text-ink-900 group-hover:text-primary transition-colors flex items-center gap-1">
             {artist.name}
-            {artist.is_verified && <CheckCircle size={12} className="text-blue-500" />}
+            {artist.is_verified && <CheckCircle size={12} className="text-primary" />}
           </p>
           <p className="text-xs text-ink-500">{artist.nationality}</p>
         </div>
@@ -32,46 +32,41 @@ export function ArtistCard({ artist, className, variant = 'default' }: ArtistCar
 
   return (
     <Link href={`/artists/${artist.slug}`} className={cn('group block', className)}>
-      <div className="bg-card rounded-lg overflow-hidden border border-ink-100 card-hover">
-        {/* Image */}
-        <div className="relative h-56 bg-ink-100 overflow-hidden">
+      <article>
+        <div className="relative aspect-square overflow-hidden rounded-full bg-ink-100 shadow-[0_0_0_1px_rgb(243_75_33_/_0.45),0_0_0_10px_rgb(243_75_33_/_0.06)]">
           <Image
             src={imageSrc}
             alt={artist.name}
             fill
-            className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+            className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
           />
-          {artist.open_to_collaboration && (
-            <div className="absolute bottom-3 left-3">
-              <span className="inline-flex items-center gap-1 text-xs bg-green-600/90 text-white px-2 py-0.5 rounded">
-                <Users size={10} />
-                Open to Collab
-              </span>
-            </div>
-          )}
         </div>
-
-        {/* Content */}
-        <div className="p-3">
-          <div className="flex items-center gap-1.5">
-            <h3 className="type-card-title group-hover:text-gold-600 transition-colors line-clamp-1">
+        <div className="pt-5 text-center">
+          <div className="flex items-center justify-center gap-1.5">
+            <h3 className="font-display text-[19px] font-bold leading-tight text-ink-900 group-hover:text-primary transition-colors line-clamp-1">
               {artist.name}
             </h3>
             {artist.is_verified && (
-              <CheckCircle size={14} className="text-blue-500 shrink-0" />
+              <CheckCircle size={14} className="text-primary shrink-0" />
             )}
             {artist.pro_subscription_active && (
-              <span className="text-[10px] bg-ink-800 text-gold-400 px-1.5 py-0.5 rounded font-medium">PRO</span>
+              <span className="text-[10px] bg-ink-900 text-cream px-1.5 py-0.5 rounded-full font-medium">PRO</span>
             )}
           </div>
           {(artist.nationality || artist.city) && (
-            <p className="text-sm text-ink-500 mt-0.5 line-clamp-1">
+            <p className="text-sm text-ink-500 mt-1 line-clamp-1">
               {[artist.nationality, artist.city].filter(Boolean).join(' · ')}
             </p>
           )}
+          {artist.open_to_collaboration && (
+            <p className="mt-2 inline-flex items-center gap-1 text-xs text-primary">
+              <Users size={10} />
+              Open to Collab
+            </p>
+          )}
         </div>
-      </div>
+      </article>
     </Link>
   )
 }

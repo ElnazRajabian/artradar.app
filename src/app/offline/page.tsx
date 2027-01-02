@@ -15,7 +15,7 @@ export default function OfflinePage() {
       </p>
       <Link
         href="/"
-        className="inline-flex items-center justify-center rounded-lg bg-gold-500 px-4 py-2 text-sm font-medium text-white"
+        className="radar-btn radar-btn-primary"
       >
         Try home again
       </Link>

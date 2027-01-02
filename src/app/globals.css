@@ -7,74 +7,80 @@
 @import "shadcn/tailwind.css";
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.148 0.004 228.8);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.148 0.004 228.8);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.148 0.004 228.8);
-  --primary: oklch(0.62 0.17 45);
-  --primary-foreground: oklch(0.99 0.01 85);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.963 0.002 197.1);
-  --muted-foreground: oklch(0.56 0.021 213.5);
-  --accent: oklch(0.963 0.002 197.1);
-  --accent-foreground: oklch(0.218 0.008 223.9);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.977 0.013 236.62);
-  --border: oklch(0.925 0.005 214.3);
-  --input: oklch(0.925 0.005 214.3);
-  --ring: oklch(0.72 0.12 50);
-  --chart-1: oklch(0.75 0.15 55);
-  --chart-2: oklch(0.65 0.17 50);
-  --chart-3: oklch(0.58 0.18 45);
-  --chart-4: oklch(0.52 0.16 42);
-  --chart-5: oklch(0.45 0.14 40);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.987 0.002 197.1);
-  --sidebar-foreground: oklch(0.148 0.004 228.8);
-  --sidebar-primary: oklch(0.62 0.17 45);
-  --sidebar-primary-foreground: oklch(0.99 0.01 85);
-  --sidebar-accent: oklch(0.963 0.002 197.1);
-  --sidebar-accent-foreground: oklch(0.218 0.008 223.9);
-  --sidebar-border: oklch(0.925 0.005 214.3);
-  --sidebar-ring: oklch(0.723 0.014 214.4);
+  --paper: #ECE3D5;
+  --paper-2: #E2D6C4;
+  --card-cream: #F6F0E6;
+  --tint: #F7E6D7;
+  --night: #2A2420;
+  --ink: #2A2420;
+  --ink-2: #3A332E;
+  --ink-3: #665C54;
+  --radar: #F34B21;
+  --radar-soft: #F4B48F;
+  --on-radar: #2A2420;
+  --line: rgb(42 36 32 / 0.14);
+  --line-strong: rgb(42 36 32 / 0.28);
+  --line-radar: rgb(243 75 33 / 0.45);
+  --glow-bloom: radial-gradient(closest-side, rgb(243 75 33 / 0.62), rgb(243 75 33 / 0.26) 42%, rgb(243 75 33 / 0.08) 68%, rgb(243 75 33 / 0) 100%);
+  --shadow-card: 0 1px 0 rgb(42 36 32 / 0.04), 0 18px 40px -18px rgb(84 48 20 / 0.28);
+  --grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
+  --grain-size: 180px;
+
+  --background: #ECE3D5;
+  --foreground: #2A2420;
+  --card: #F6F0E6;
+  --card-foreground: #2A2420;
+  --popover: #F6F0E6;
+  --popover-foreground: #2A2420;
+  --primary: #F34B21;
+  --primary-foreground: #2A2420;
+  --secondary: #E2D6C4;
+  --secondary-foreground: #2A2420;
+  --muted: #E2D6C4;
+  --muted-foreground: #665C54;
+  --accent: #F7E6D7;
+  --accent-foreground: #2A2420;
+  --destructive: #F34B21;
+  --destructive-foreground: #F6F0E6;
+  --border: rgb(42 36 32 / 0.16);
+  --input: rgb(42 36 32 / 0.22);
+  --ring: #F34B21;
+  --chart-1: #F34B21;
+  --chart-2: #2A2420;
+  --chart-3: #C43A16;
+  --chart-4: #F4B48F;
+  --chart-5: #665C54;
+  --radius: 0.75rem;
+  --sidebar: #F6F0E6;
+  --sidebar-foreground: #2A2420;
+  --sidebar-primary: #F34B21;
+  --sidebar-primary-foreground: #2A2420;
+  --sidebar-accent: #F7E6D7;
+  --sidebar-accent-foreground: #2A2420;
+  --sidebar-border: rgb(42 36 32 / 0.16);
+  --sidebar-ring: #F34B21;
 }
 
 .dark {
-  --background: oklch(0.148 0.004 228.8);
-  --foreground: oklch(0.987 0.002 197.1);
-  --card: oklch(0.218 0.008 223.9);
-  --card-foreground: oklch(0.987 0.002 197.1);
-  --popover: oklch(0.218 0.008 223.9);
-  --popover-foreground: oklch(0.987 0.002 197.1);
-  --primary: oklch(0.72 0.16 52);
-  --primary-foreground: oklch(0.22 0.04 45);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.275 0.011 216.9);
-  --muted-foreground: oklch(0.723 0.014 214.4);
-  --accent: oklch(0.275 0.011 216.9);
-  --accent-foreground: oklch(0.987 0.002 197.1);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.977 0.013 236.62);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.62 0.14 48);
-  --chart-1: oklch(0.75 0.15 55);
-  --chart-2: oklch(0.65 0.17 50);
-  --chart-3: oklch(0.58 0.18 45);
-  --chart-4: oklch(0.52 0.16 42);
-  --chart-5: oklch(0.45 0.14 40);
-  --sidebar: oklch(0.218 0.008 223.9);
-  --sidebar-foreground: oklch(0.987 0.002 197.1);
-  --sidebar-primary: oklch(0.72 0.16 52);
-  --sidebar-primary-foreground: oklch(0.22 0.04 45);
-  --sidebar-accent: oklch(0.275 0.011 216.9);
-  --sidebar-accent-foreground: oklch(0.987 0.002 197.1);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.56 0.021 213.5);
+  --background: #ECE3D5;
+  --foreground: #2A2420;
+  --card: #F6F0E6;
+  --card-foreground: #2A2420;
+  --popover: #F6F0E6;
+  --popover-foreground: #2A2420;
+  --primary: #F34B21;
+  --primary-foreground: #2A2420;
+  --secondary: #E2D6C4;
+  --secondary-foreground: #2A2420;
+  --muted: #E2D6C4;
+  --muted-foreground: #665C54;
+  --accent: #F7E6D7;
+  --accent-foreground: #2A2420;
+  --destructive: #F34B21;
+  --destructive-foreground: #F6F0E6;
+  --border: rgb(42 36 32 / 0.16);
+  --input: rgb(42 36 32 / 0.22);
+  --ring: #F34B21;
 }
 
 @layer base {
@@ -90,25 +96,34 @@
   }
 
   body {
-    font-family: var(--font-noto-serif);
-    font-size: 1.0625rem;
-    line-height: 1.7;
-    letter-spacing: 0.01em;
+    font-family: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.65;
+    letter-spacing: 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    @apply bg-background text-foreground;
+    background-color: var(--paper);
+    background-image: var(--grain);
+    background-size: var(--grain-size);
+    color: var(--ink-2);
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-noto-serif);
-    font-weight: inherit;
+    font-family: var(--font-league-spartan), 'League Spartan', system-ui, sans-serif;
+    font-weight: 700;
     text-wrap: balance;
+    color: var(--ink);
   }
 
   ::selection {
-    background-color: color-mix(in oklch, var(--primary) 25%, transparent);
-    color: var(--foreground);
+    background-color: var(--radar);
+    color: var(--on-radar);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--radar);
+    outline-offset: 3px;
   }
 }
 
@@ -126,105 +141,223 @@
   }
 
   .geometric-bg {
-    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c8891a' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    background-image: var(--grain);
+    background-size: var(--grain-size);
   }
 
   .radar-paper {
-    background-color: #E9D8BE;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.28'/%3E%3C/svg%3E");
-    background-size: 180px 180px;
-    background-blend-mode: multiply;
-    color: #3a271c;
+    background-color: #ECE3D5;
+    background-image: var(--grain);
+    background-size: var(--grain-size);
+    color: #2A2420;
   }
 
   .gold-divider {
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    height: 3px;
+    width: 4rem;
+    border-radius: 2px;
+    background: var(--radar);
   }
 
   .card-hover {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
   .card-hover:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 30px -8px color-mix(in oklch, var(--foreground) 15%, transparent);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card);
   }
 
   .text-gradient-gold {
-    background: linear-gradient(135deg, var(--primary), color-mix(in oklch, var(--primary) 70%, var(--background)));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: var(--radar);
+    background: none;
+    -webkit-text-fill-color: currentColor;
   }
 
-  /* Typography scale — use theme() so @apply works with extended font sizes */
+  .radar-glow {
+    position: absolute;
+    width: min(68vw, 900px);
+    aspect-ratio: 1;
+    background: var(--glow-bloom);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .radar-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-league-spartan), 'League Spartan', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--radar);
+  }
+
+  .radar-kicker .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--radar);
+    box-shadow: 0 0 0 5px rgb(243 75 33 / 0.18);
+    flex: none;
+  }
+
+  .radar-rule {
+    display: block;
+    width: 4rem;
+    height: 3px;
+    margin-top: 1.25rem;
+    border-radius: 2px;
+    background: var(--radar);
+  }
+
+  .radar-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 52px;
+    padding-inline: 26px;
+    border-radius: 999px;
+    font-family: var(--font-league-spartan), 'League Spartan', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: background 0.16s ease, color 0.16s ease, box-shadow 0.32s ease;
+  }
+
+  .radar-btn-primary {
+    background: var(--radar);
+    color: var(--on-radar);
+    box-shadow: 0 10px 30px -12px rgb(243 75 33 / 0.9);
+  }
+
+  .radar-btn-primary:hover {
+    background: var(--ink);
+    color: var(--card-cream);
+  }
+
+  .radar-btn-ghost {
+    background: transparent;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+
+  .radar-btn-ghost:hover {
+    background: var(--ink);
+    color: var(--card-cream);
+  }
+
+  .radar-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-league-spartan), 'League Spartan', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--radar);
+    padding-block: 0.5rem;
+    border-bottom: 1.5px solid var(--line-radar);
+  }
+
+  .radar-more:hover {
+    border-color: var(--radar);
+  }
+
+  .radar-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    padding-inline: 10px;
+    border-radius: 999px;
+    background: var(--card-cream);
+    color: var(--ink);
+    font-family: var(--font-league-spartan), 'League Spartan', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
   .type-display {
-    font-family: var(--font-noto-serif), Georgia, serif;
+    font-family: var(--font-league-spartan), 'League Spartan', sans-serif;
     font-size: theme('fontSize.display.0');
     line-height: theme('fontSize.display.1.lineHeight');
     letter-spacing: theme('fontSize.display.1.letterSpacing');
     font-weight: theme('fontSize.display.1.fontWeight');
-    @apply text-ink-900;
+    text-transform: uppercase;
+    color: var(--radar);
   }
 
   .type-h1 {
-    font-family: var(--font-noto-serif), Georgia, serif;
+    font-family: var(--font-league-spartan), 'League Spartan', sans-serif;
     font-size: theme('fontSize.h1.0');
     line-height: theme('fontSize.h1.1.lineHeight');
     letter-spacing: theme('fontSize.h1.1.letterSpacing');
     font-weight: theme('fontSize.h1.1.fontWeight');
-    @apply text-ink-900;
+    text-transform: uppercase;
+    color: var(--radar);
   }
 
   .type-h2 {
-    font-family: var(--font-noto-serif), Georgia, serif;
+    font-family: var(--font-league-spartan), 'League Spartan', sans-serif;
     font-size: theme('fontSize.h2.0');
     line-height: theme('fontSize.h2.1.lineHeight');
     letter-spacing: theme('fontSize.h2.1.letterSpacing');
     font-weight: theme('fontSize.h2.1.fontWeight');
-    @apply text-ink-900;
+    color: var(--ink);
   }
 
   .type-h3 {
-    font-family: var(--font-noto-serif), Georgia, serif;
+    font-family: var(--font-league-spartan), 'League Spartan', sans-serif;
     font-size: theme('fontSize.h3.0');
     line-height: theme('fontSize.h3.1.lineHeight');
     letter-spacing: theme('fontSize.h3.1.letterSpacing');
     font-weight: theme('fontSize.h3.1.fontWeight');
-    @apply text-ink-900;
+    color: var(--ink);
   }
 
   .type-h4 {
-    font-family: var(--font-noto-serif), Georgia, serif;
+    font-family: var(--font-league-spartan), 'League Spartan', sans-serif;
     font-size: theme('fontSize.h4.0');
     line-height: theme('fontSize.h4.1.lineHeight');
     letter-spacing: theme('fontSize.h4.1.letterSpacing');
     font-weight: theme('fontSize.h4.1.fontWeight');
-    @apply text-ink-900;
+    color: var(--ink);
   }
 
   .type-detail-title {
-    font-family: var(--font-noto-serif), Georgia, serif;
+    font-family: var(--font-league-spartan), 'League Spartan', sans-serif;
     font-size: theme('fontSize.detail-title.0');
     line-height: theme('fontSize.detail-title.1.lineHeight');
     letter-spacing: theme('fontSize.detail-title.1.letterSpacing');
     font-weight: theme('fontSize.detail-title.1.fontWeight');
-    @apply text-ink-900;
+    text-transform: uppercase;
+    color: var(--radar);
   }
 
   .type-section-title {
-    font-family: var(--font-noto-serif), Georgia, serif;
+    font-family: var(--font-league-spartan), 'League Spartan', sans-serif;
     font-size: theme('fontSize.section-title.0');
     line-height: theme('fontSize.section-title.1.lineHeight');
     letter-spacing: theme('fontSize.section-title.1.letterSpacing');
     font-weight: theme('fontSize.section-title.1.fontWeight');
+    text-transform: uppercase;
+    color: var(--radar);
   }
 
   .type-lead {
     font-size: theme('fontSize.lead.0');
     line-height: theme('fontSize.lead.1.lineHeight');
     letter-spacing: theme('fontSize.lead.1.letterSpacing');
+    color: var(--ink-2);
   }
 
   .type-lead-sm {
@@ -237,7 +370,7 @@
     font-size: theme('fontSize.body.0');
     line-height: theme('fontSize.body.1.lineHeight');
     letter-spacing: theme('fontSize.body.1.letterSpacing');
-    @apply text-ink-700;
+    color: var(--ink-2);
   }
 
   .type-small {
@@ -254,6 +387,7 @@
   }
 
   .type-eyebrow {
+    font-family: var(--font-league-spartan), 'League Spartan', sans-serif;
     font-size: theme('fontSize.eyebrow.0');
     line-height: theme('fontSize.eyebrow.1.lineHeight');
     letter-spacing: theme('fontSize.eyebrow.1.letterSpacing');
@@ -262,12 +396,12 @@
   }
 
   .type-card-title {
-    font-family: var(--font-noto-serif), Georgia, serif;
+    font-family: var(--font-league-spartan), 'League Spartan', sans-serif;
     font-size: theme('fontSize.card-title.0');
     line-height: theme('fontSize.card-title.1.lineHeight');
     letter-spacing: theme('fontSize.card-title.1.letterSpacing');
     font-weight: theme('fontSize.card-title.1.fontWeight');
-    @apply text-ink-900;
+    color: var(--ink);
   }
 
   .type-meta {
@@ -285,7 +419,7 @@
   }
 
   .type-empty-title {
-    font-family: var(--font-noto-serif), Georgia, serif;
+    font-family: var(--font-league-spartan), 'League Spartan', sans-serif;
     font-size: theme('fontSize.empty-title.0');
     line-height: theme('fontSize.empty-title.1.lineHeight');
     letter-spacing: theme('fontSize.empty-title.1.letterSpacing');
@@ -293,11 +427,11 @@
   }
 
   .prose-art {
-    font-family: var(--font-noto-serif), Georgia, serif;
+    font-family: var(--font-dm-sans), 'DM Sans', sans-serif;
     font-size: theme('fontSize.body.0');
     line-height: theme('fontSize.body.1.lineHeight');
     letter-spacing: theme('fontSize.body.1.letterSpacing');
-    @apply text-muted-foreground;
+    color: var(--ink-2);
     overflow-wrap: break-word;
     word-wrap: break-word;
   }
@@ -306,31 +440,29 @@
     margin-top: 1.25rem;
   }
 
+  .prose-art h2,
+  .prose-art h3,
+  .prose-art h4 {
+    font-family: var(--font-league-spartan), 'League Spartan', sans-serif;
+    color: var(--ink);
+  }
+
   .prose-art h2 {
-    font-family: var(--font-noto-serif), Georgia, serif;
     font-size: theme('fontSize.h2.0');
     line-height: theme('fontSize.h2.1.lineHeight');
-    letter-spacing: theme('fontSize.h2.1.letterSpacing');
-    font-weight: theme('fontSize.h2.1.fontWeight');
-    @apply text-foreground mt-10 mb-3;
+    @apply mt-10 mb-3;
   }
 
   .prose-art h3 {
-    font-family: var(--font-noto-serif), Georgia, serif;
     font-size: theme('fontSize.h3.0');
     line-height: theme('fontSize.h3.1.lineHeight');
-    letter-spacing: theme('fontSize.h3.1.letterSpacing');
-    font-weight: theme('fontSize.h3.1.fontWeight');
-    @apply text-foreground mt-8 mb-2;
+    @apply mt-8 mb-2;
   }
 
   .prose-art h4 {
-    font-family: var(--font-noto-serif), Georgia, serif;
     font-size: theme('fontSize.h4.0');
     line-height: theme('fontSize.h4.1.lineHeight');
-    letter-spacing: theme('fontSize.h4.1.letterSpacing');
-    font-weight: theme('fontSize.h4.1.fontWeight');
-    @apply text-foreground mt-6 mb-2;
+    @apply mt-6 mb-2;
   }
 
   .prose-art p {
@@ -338,15 +470,14 @@
   }
 
   .prose-art a {
-    color: var(--primary);
+    color: var(--radar);
     text-decoration: underline;
-    text-underline-offset: 2px;
-    text-decoration-color: color-mix(in oklch, var(--primary) 40%, transparent);
-    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--line-radar);
   }
 
   .prose-art a:hover {
-    text-decoration-color: var(--primary);
+    text-decoration-color: var(--radar);
   }
 
   .prose-art strong {
@@ -368,17 +499,16 @@
   }
 
   .prose-art li::marker {
-    color: var(--primary);
+    color: var(--radar);
   }
 
   .prose-art blockquote {
-    border-left: 2px solid color-mix(in oklch, var(--primary) 40%, transparent);
+    border-left: 3px solid var(--radar);
     padding-left: 1.25rem;
     margin: 1.5rem 0;
-    font-style: italic;
-    font-size: 1.1875rem;
-    line-height: 1.65;
-    color: color-mix(in oklch, var(--foreground) 80%, transparent);
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--ink-2);
   }
 
   .prose-art hr {
@@ -386,11 +516,12 @@
   }
 
   .glass {
-    @apply bg-card/60 backdrop-blur-xl border border-border;
+    background: color-mix(in srgb, var(--card) 78%, transparent);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--line);
   }
 }
 
-/* Skeleton loading animation */
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
@@ -399,16 +530,15 @@
 .skeleton {
   background: linear-gradient(
     90deg,
-    color-mix(in oklch, var(--muted) 80%, var(--border)) 25%,
+    color-mix(in srgb, var(--muted) 80%, var(--border)) 25%,
     var(--muted) 50%,
-    color-mix(in oklch, var(--muted) 80%, var(--border)) 75%
+    color-mix(in srgb, var(--muted) 80%, var(--border)) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
   border-radius: calc(var(--radius) - 4px);
 }
 
-/* TipTap / ProseMirror */
 .ProseMirror {
   outline: none;
 }
@@ -453,7 +583,6 @@
   height: 0;
 }
 
-/* Leaflet map: pin markers with icons */
 .leaflet-div-icon.custom-marker {
   background: none !important;
   border: none !important;
@@ -474,14 +603,19 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  border: 2px solid white;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  color: #F6F0E6;
+  border: 2px solid #F6F0E6;
+  box-shadow: 0 2px 8px rgb(84 48 20 / 0.28);
 }
 
 .marker-pin .marker-icon svg {
   flex-shrink: 0;
 }
 
-.marker-gallery .marker-icon { background: var(--primary); }
-.marker-event .marker-icon { background: var(--chart-2); }
+.marker-gallery .marker-icon { background: var(--radar); }
+.marker-event .marker-icon { background: var(--ink); }
+
+.leaflet-container {
+  background: var(--paper-2);
+  font-family: var(--font-dm-sans), 'DM Sans', sans-serif;
+}

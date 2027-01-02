@@ -10,12 +10,13 @@ import {
   fetchThisWeekCollaborations,
   getGalleryEventCounts,
   getMapMarkers,
+  getPublicCounts,
 } from '@/lib/data/queries'
 import { HomeHeroSection } from '@/components/sections/HomeHeroSection'
 import { EventCard } from '@/components/cards/EventCard'
 import { CollaborationCard } from '@/components/cards/CollaborationCard'
 import { GalleryCard } from '@/components/cards/GalleryCard'
-import { ArtistCard } from '@/components/cards/ArtistCard'
+import { ArtistCover } from '@/components/artists/ArtistBrandTemplate'
 import { NewsCard } from '@/components/cards/NewsCard'
 import { FilterBar } from '@/components/sections/FilterBar'
 import { SubscribeForm } from '@/components/sections/SubscribeForm'
@@ -65,6 +66,7 @@ async function getHomeData(params: HomeSearchParams) {
     newsResult,
     countMap,
     { galleries: mapGalleries, events: mapEvents },
+    counts,
   ] = await Promise.all([
     fetchThisWeekEvents(),
     fetchThisWeekCollaborations(),
@@ -91,6 +93,7 @@ async function getHomeData(params: HomeSearchParams) {
       .limit(6),
     getGalleryEventCounts(),
     getMapMarkers(),
+    getPublicCounts(),
   ])
 
   const { data: artistsData, error: artistsError } = artistsResult
@@ -132,6 +135,7 @@ async function getHomeData(params: HomeSearchParams) {
     ),
     mapGalleries,
     mapEvents,
+    counts,
     supabaseError,
   }
 }
@@ -145,6 +149,8 @@ function Section({
   linkLabel,
   className = '',
   dark = false,
+  index,
+  kicker,
 }: {
   id: string
   title: string
@@ -154,17 +160,21 @@ function Section({
   linkLabel?: string
   className?: string
   dark?: boolean
+  index?: string
+  kicker?: string
 }) {
   return (
-    <section id={id} className={`py-12 sm:py-16 px-4 sm:px-6 w-full min-w-0 ${className}`}>
-      <div className="max-w-7xl mx-auto w-full min-w-0">
+    <section id={id} className={`py-16 sm:py-24 px-5 sm:px-8 lg:px-12 w-full min-w-0 ${className}`}>
+      <div className="max-w-[1440px] mx-auto w-full min-w-0">
         <SectionHeader
           title={title}
           subtitle={subtitle}
           linkHref={linkHref}
           linkLabel={linkLabel}
           dark={dark}
-          className="mb-6"
+          index={index}
+          kicker={kicker}
+          className="mb-10"
         />
         {children}
       </div>
@@ -188,6 +198,7 @@ export default async function HomePage({
     news,
     mapGalleries,
     mapEvents,
+    counts,
     supabaseError,
   } = await getHomeData(params)
 
@@ -200,20 +211,21 @@ export default async function HomePage({
         </div>
       )}
 
-      <HomeHeroSection />
+      <HomeHeroSection stats={counts} galleries={featuredGalleries.length > 0 ? featuredGalleries : galleries} />
 
-      <section className="px-4 sm:px-6 py-8 bg-card border-b border-ink-200">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pr-14 sm:pr-16">
+      <section className="px-5 sm:px-8 lg:px-12 py-10">
+        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-6 sm:p-8 rounded-2xl bg-card shadow-[var(--shadow-card)]">
           <div>
+            <p className="radar-kicker mb-3">
+              <span className="dot" aria-hidden />
+              Find your taste
+            </p>
             <h2 className="type-h3">Find your taste</h2>
             <p className="type-small text-ink-600 mt-1">
               Swipe a sample collection while Art Radar artists&rsquo; works are being added.
             </p>
           </div>
-          <Link
-            href="/taste"
-            className="inline-flex h-11 items-center justify-center rounded-lg border border-gold-600 bg-gold-500 px-5 text-sm font-medium text-white hover:bg-gold-600 shrink-0"
-          >
+          <Link href="/taste" className="radar-btn radar-btn-primary shrink-0">
             Find your taste
           </Link>
         </div>
@@ -226,10 +238,11 @@ export default async function HomePage({
         subtitle="Featured spaces across Dubai&rsquo;s art scene"
         linkHref="/galleries"
         linkLabel="Full directory"
-        className="bg-card"
+        index="01"
+        kicker="Directory"
       >
         {featuredGalleries.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-10">
             {featuredGalleries.map((gallery) => (
               <GalleryCard key={gallery.id} gallery={gallery} />
             ))}
@@ -246,7 +259,8 @@ export default async function HomePage({
         subtitle="Events that started in the last 7 days, plus open calls and competitions closing soon"
         linkHref="/events"
         linkLabel="Full calendar"
-        className="bg-ink-50"
+        index="02"
+        kicker="Art calendar"
       >
         {thisWeekInDubai.length > 0 || thisWeekCollaborations.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -269,7 +283,8 @@ export default async function HomePage({
         subtitle="Directory · Search · Area · Type (Art Gallery, Museum, Library)"
         linkHref="/galleries"
         linkLabel="Full directory"
-        className="bg-card"
+        index="03"
+        kicker="Directory"
       >
         <div className="mb-6">
           <Suspense fallback={null}>
@@ -277,7 +292,7 @@ export default async function HomePage({
           </Suspense>
         </div>
         {galleries.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-10">
             {galleries.map((gallery) => (
               <GalleryCard key={gallery.id} gallery={gallery} />
             ))}
@@ -294,7 +309,8 @@ export default async function HomePage({
         subtitle="All events · Filter by date, area, event type"
         linkHref="/events"
         linkLabel="All events"
-        className="bg-ink-50"
+        index="04"
+        kicker="Calendar"
       >
         <div className="mb-6">
           <Suspense fallback={null}>
@@ -321,12 +337,15 @@ export default async function HomePage({
         subtitle="Discover artists in Dubai&rsquo;s art scene"
         linkHref="/artists"
         linkLabel="All artists"
-        className="bg-card"
+        index="05"
+        kicker="Profiles"
       >
         {artists.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {artists.map((artist) => (
-              <ArtistCard key={artist.id} artist={artist} />
+              <Link key={artist.id} href={`/artists/${artist.slug}`} className="artist-cover-link block" aria-label={artist.name}>
+                <ArtistCover name={artist.name} />
+              </Link>
             ))}
           </div>
         ) : (
@@ -341,8 +360,8 @@ export default async function HomePage({
         subtitle="Stories and updates from the art world"
         linkHref="/news"
         linkLabel="All news"
-        className="bg-ink-950"
-        dark
+        index="06"
+        kicker="Journal"
       >
         {news.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -351,7 +370,7 @@ export default async function HomePage({
             ))}
           </div>
         ) : (
-          <p className="text-ink-400 text-center py-10">No news yet.</p>
+          <p className="text-ink-500 text-center py-10">No news yet.</p>
         )}
       </Section>
 
@@ -362,7 +381,8 @@ export default async function HomePage({
         subtitle="Galleries and events across Dubai"
         linkHref="/map"
         linkLabel="Full map"
-        className="bg-ink-50"
+        index="07"
+        kicker="Map"
       >
         <HomeMapSection galleries={mapGalleries} events={mapEvents} />
       </Section>
@@ -370,8 +390,8 @@ export default async function HomePage({
       <FaqSection />
 
       {/* Newsletter */}
-      <section className="py-12 sm:py-16 px-4 sm:px-6 geometric-bg bg-gold-50 border-t border-gold-200">
-        <div className="max-w-xl mx-auto">
+      <section className="py-16 sm:py-24 px-5 sm:px-8 lg:px-12">
+        <div className="max-w-xl mx-auto p-8 rounded-2xl bg-card shadow-[var(--shadow-card)]">
           <SubscribeForm
             sourceType="newsletter"
             title="Your Art World, Delivered"

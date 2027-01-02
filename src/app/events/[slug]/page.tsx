@@ -92,7 +92,7 @@ export default async function EventPage({ params }: Props) {
         <div className="absolute top-6 left-6 flex flex-wrap gap-2">
           <EventTypeBadge type={event.event_type} />
           {event.is_featured && <Badge variant="featured"><Star size={10} fill="currentColor" /> Featured</Badge>}
-          {active && <Badge className="bg-teal-600 text-white border-teal-700">On Now</Badge>}
+          {active && <Badge variant="featured">On Now</Badge>}
           {event.vip_access && <Badge variant="vip">VIP</Badge>}
         </div>
       </div>

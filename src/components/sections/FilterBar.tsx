@@ -56,9 +56,9 @@ export function FilterBar({ mode, paramPrefix = '', basePath }: FilterBarProps) 
   const getParam = (key: string) => searchParams.get(paramPrefix ? `${paramPrefix}${key}` : key) || ''
 
   return (
-    <div className="bg-card border border-ink-200 rounded-lg p-4">
+    <div className="bg-card/80 border border-ink-200 rounded-xl p-4">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-medium text-ink-700">Filter</h3>
+        <h3 className="font-display text-sm font-bold uppercase tracking-[0.16em] text-ink-700">Filter</h3>
         {hasFilters && (
           <button
             onClick={clearAll}

@@ -28,7 +28,7 @@ export function Logo({
 
       {variant === 'lockup' && (
         <span className="leading-none">
-          <span className="block text-sm font-semibold text-primary">
+          <span className="block font-display text-sm font-bold uppercase tracking-[0.16em] text-ink-900">
             Art Radar
           </span>
           <span

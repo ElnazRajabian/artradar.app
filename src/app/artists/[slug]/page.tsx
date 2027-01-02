@@ -106,13 +106,13 @@ export default async function ArtistPage({ params }: Props) {
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-1">
                   <h1 className="type-h1 max-w-full lg:text-[2.5rem]">{artist.name}</h1>
-                  {artist.is_verified && <CheckCircle size={18} className="text-blue-500" />}
+                  {artist.is_verified && <CheckCircle size={18} className="text-primary" />}
                 </div>
                 <div className="flex flex-wrap gap-1.5 mb-3">
                   {artist.pro_subscription_active && <Badge variant="pro">PRO</Badge>}
                   {artist.is_verified && <Badge variant="verified">Verified</Badge>}
                   {artist.open_to_collaboration && (
-                    <Badge className="bg-green-50 border-green-200 text-green-700">
+                    <Badge>
                       <Users size={10} /> Open to Collab
                     </Badge>
                   )}

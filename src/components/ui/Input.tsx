@@ -7,8 +7,8 @@ export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTML
       <input
         ref={ref}
         className={cn(
-          'w-full px-3 py-2 text-sm bg-card border border-ink-200 rounded text-ink-900 placeholder:text-ink-400',
-          'focus:outline-none focus:ring-2 focus:ring-gold-400 focus:border-transparent',
+          'w-full h-11 px-4 text-sm bg-paper border border-ink-300 rounded-lg text-ink-900 placeholder:text-ink-400',
+          'focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/15',
           'disabled:opacity-50 disabled:cursor-not-allowed',
           className
         )}
@@ -26,8 +26,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttrib
       <textarea
         ref={ref}
         className={cn(
-          'w-full px-3 py-2 text-sm bg-card border border-ink-200 rounded text-ink-900 placeholder:text-ink-400 resize-vertical',
-          'focus:outline-none focus:ring-2 focus:ring-gold-400 focus:border-transparent',
+          'w-full px-4 py-3 text-sm bg-paper border border-ink-300 rounded-lg text-ink-900 placeholder:text-ink-400 resize-vertical',
+          'focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/15',
           'disabled:opacity-50 disabled:cursor-not-allowed',
           className
         )}
@@ -42,7 +42,7 @@ Textarea.displayName = 'Textarea'
 export function Label({ children, className, ...props }: React.LabelHTMLAttributes<HTMLLabelElement>) {
   return (
     <label
-      className={cn('block text-sm font-medium text-ink-700 mb-1', className)}
+      className={cn('block text-sm font-medium text-ink-700 mb-1.5', className)}
       {...props}
     >
       {children}
@@ -54,8 +54,8 @@ export function Select({ className, children, ...props }: React.SelectHTMLAttrib
   return (
     <select
       className={cn(
-        'w-full px-3 py-2 text-sm bg-card border border-ink-200 rounded text-ink-900',
-        'focus:outline-none focus:ring-2 focus:ring-gold-400 focus:border-transparent',
+        'w-full h-11 px-4 text-sm bg-paper border border-ink-300 rounded-full text-ink-900',
+        'focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/15',
         'disabled:opacity-50 disabled:cursor-not-allowed',
         className
       )}

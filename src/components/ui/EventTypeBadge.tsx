@@ -14,10 +14,8 @@ export function EventTypeBadge({ type, className, size = 'md' }: EventTypeBadgeP
   return (
     <span
       className={cn(
-        'inline-flex items-center border font-sans font-medium tracking-wide uppercase',
-        size === 'sm' ? 'text-[10px] px-2 py-0.5 rounded' : 'text-xs px-2.5 py-1 rounded',
-        config.bg,
-        config.color,
+        'radar-pill',
+        size === 'sm' && 'h-5 text-[10px] px-2',
         className
       )}
     >

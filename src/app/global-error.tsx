@@ -17,7 +17,7 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body style={{ fontFamily: 'system-ui, sans-serif', margin: 0, padding: 24, background: '#faf8f5', color: '#1a1917' }}>
+      <body style={{ fontFamily: 'system-ui, sans-serif', margin: 0, padding: 24, background: '#ECE3D5', color: '#2A2420' }}>
         <div style={{ maxWidth: 480, margin: '60px auto', textAlign: 'center' }}>
           <h1 style={{ fontSize: '1.5rem', marginBottom: 8 }}>Something went wrong</h1>
           <p style={{ color: '#57534e', fontSize: 14, marginBottom: 24 }}>
@@ -28,8 +28,8 @@ export default function GlobalError({
             onClick={() => reset()}
             style={{
               padding: '10px 20px',
-              background: '#c8891a',
-              color: '#fff',
+              background: '#F34B21',
+              color: '#2A2420',
               border: 'none',
               borderRadius: 8,
               cursor: 'pointer',

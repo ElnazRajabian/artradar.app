@@ -37,7 +37,7 @@ export function WhatsAppShortcut() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-5 right-5 z-[60] rounded-full bg-[#25D366] text-white shadow-lg hover:shadow-xl transition-shadow p-4"
+        className="fixed bottom-5 right-5 z-[60] rounded-full bg-primary text-ink-900 shadow-lg hover:shadow-xl transition-shadow p-4"
         aria-label="Chat on WhatsApp"
       >
         <MessageCircle size={22} />

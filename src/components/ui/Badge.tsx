@@ -8,18 +8,18 @@ interface BadgeProps {
 
 export function Badge({ children, variant = 'default', className }: BadgeProps) {
   const variants = {
-    gold: 'bg-gold-100 text-gold-800 border border-gold-300',
-    verified: 'bg-blue-50 text-blue-700 border border-blue-200',
-    vip: 'bg-ink-900 text-gold-300 border border-gold-500',
-    featured: 'bg-gold-500 text-white border border-gold-600',
-    pro: 'bg-ink-800 text-gold-400 border border-gold-600',
-    default: 'bg-ink-100 text-ink-700 border border-ink-200',
+    gold: 'bg-primary/10 text-ink-900 border border-primary/30',
+    verified: 'bg-card text-ink-800 border border-ink-300',
+    vip: 'bg-ink-900 text-cream border border-ink-900',
+    featured: 'bg-primary text-ink-900 border border-primary',
+    pro: 'bg-ink-900 text-cream border border-ink-900',
+    default: 'bg-card text-ink-700 border border-ink-200',
   }
 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded',
+        'inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.12em] px-2.5 py-0.5 rounded-full',
         variants[variant],
         className
       )}

@@ -1,9 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { MapPin, Landmark } from 'lucide-react'
 import type { Gallery } from '@/types'
 import { cn, getPlaceholderImage } from '@/lib/utils'
-import { Badge } from '@/components/ui/Badge'
 
 interface GalleryCardProps {
   gallery: Gallery
@@ -21,62 +19,39 @@ export function GalleryCard({ gallery, className }: GalleryCardProps) {
 
   return (
     <Link href={`/galleries/${gallery.slug}`} className={cn('group block', className)}>
-      <div className="bg-card rounded-lg overflow-hidden border border-ink-100 card-hover h-full flex flex-col">
-        {/* Cover Image */}
-        <div className="relative h-48 overflow-hidden bg-ink-100">
+      <article>
+        <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-ink-100">
           <Image
             src={coverSrc}
             alt={gallery.name}
             fill
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw"
           />
           {gallery.is_featured && (
-            <div className="absolute top-3 left-3">
-              <Badge variant="gold">Featured</Badge>
-            </div>
-          )}
-          {gallery.area && (
-            <div className="absolute bottom-3 right-3 flex items-center gap-1 px-2 py-1 rounded-full bg-ink-950/70 text-white text-xs backdrop-blur-sm">
-              <MapPin size={11} strokeWidth={1.5} />
-              <span>{gallery.area}</span>
-            </div>
-          )}
-          {gallery.logo_url && (
-            <div className="absolute bottom-3 left-3 w-12 h-12 rounded bg-card shadow-md overflow-hidden">
-              <Image src={gallery.logo_url} alt={`${gallery.name} logo`} fill className="object-contain p-1" />
+            <div className="absolute top-3.5 left-3.5">
+              <span className="radar-pill">Featured</span>
             </div>
           )}
         </div>
-
-        {/* Content */}
-        <div className="p-4 flex-1 flex flex-col gap-2">
-          <h3 className="type-card-title group-hover:text-gold-600 transition-colors line-clamp-2">
+        <div className="pt-4 grid gap-2">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-600">
+            {gallery.type && <span>{TYPE_LABELS[gallery.type] || gallery.type}</span>}
+            {gallery.type && gallery.area && (
+              <span className="inline-block w-1 h-1 rounded-full bg-primary/50" aria-hidden />
+            )}
+            {gallery.area && <span>{gallery.area}</span>}
+          </p>
+          <h3 className="font-display text-xl font-bold leading-tight text-ink-900 group-hover:text-primary transition-colors">
             {gallery.name}
           </h3>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {gallery.area && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-ink-600 bg-ink-50 px-2 py-0.5 rounded border border-ink-200">
-                <MapPin size={10} strokeWidth={1.5} />
-                {gallery.area}
-              </span>
-            )}
-            {gallery.type && (
-              <span className="text-[10px] font-medium uppercase tracking-wider text-ink-500 bg-ink-50 px-2 py-0.5 rounded border border-ink-200">
-                {TYPE_LABELS[gallery.type]}
-              </span>
-            )}
-          </div>
-
           {gallery.upcoming_events_count !== undefined && gallery.upcoming_events_count > 0 && (
-            <div className="mt-auto pt-2 flex items-center gap-1.5 text-sm text-gold-600 font-medium">
-              <Landmark size={13} />
-              <span>{gallery.upcoming_events_count} upcoming event{gallery.upcoming_events_count !== 1 ? 's' : ''}</span>
-            </div>
+            <p className="text-sm text-primary font-medium">
+              {gallery.upcoming_events_count} upcoming event{gallery.upcoming_events_count !== 1 ? 's' : ''}
+            </p>
           )}
         </div>
-      </div>
+      </article>
     </Link>
   )
 }

@@ -69,7 +69,7 @@ async function GalleriesGrid({ searchParams }: Props) {
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-10">
       {galleriesWithCounts.map((gallery) => (
         <GalleryCard key={gallery.id} gallery={gallery} />
       ))}
@@ -89,7 +89,7 @@ export default async function GalleriesPage({ searchParams }: Props) {
         />
         <Link
           href="/for-galleries"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-gold-500 text-white font-medium hover:bg-gold-600 transition-colors shrink-0 self-start"
+          className="radar-btn radar-btn-primary shrink-0 self-start"
         >
           Ask to join
           <ArrowRight size={16} />
