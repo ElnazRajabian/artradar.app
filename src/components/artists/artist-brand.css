@@ -1,0 +1,130 @@
+.artist-brand {
+  background: #ECE3D5;
+  color: #2A2420;
+  border-top: 6px solid #F34B21;
+  font-family: var(--font-artist-dm), 'DM Sans', sans-serif;
+}
+
+.artist-cover {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  padding: 24px;
+  container-type: inline-size;
+}
+
+.artist-cover-radar {
+  position: absolute;
+  top: 24px;
+  right: -36px;
+  width: 68%;
+  height: auto;
+  pointer-events: none;
+}
+
+.artist-cover-bottom {
+  position: relative;
+  width: 100%;
+}
+
+.artist-cover-rule {
+  border-top: 1px solid #2A2420;
+  margin-bottom: 18px;
+}
+
+.artist-brand .artist-cover-name {
+  margin: 0;
+  font-family: var(--font-artist-spartan), 'League Spartan', sans-serif;
+  font-size: 3.25rem;
+  font-size: 15cqw;
+  line-height: 0.95;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #2A2420;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.artist-brand .artist-cover-name.is-long {
+  font-size: 2.5rem;
+  font-size: 11.5cqw;
+}
+
+.artist-brand .artist-cover-name.is-very-long {
+  font-size: 1.9rem;
+  font-size: 9cqw;
+}
+
+.artist-cover-link:hover .artist-cover-name,
+.artist-cover-link:focus-visible .artist-cover-name {
+  color: #F34B21;
+}
+
+.artist-frame {
+  width: 100%;
+  max-width: 20rem;
+  margin-inline: auto;
+  padding: 14px 14px 12px;
+}
+
+@media (min-width: 1024px) {
+  .artist-frame {
+    max-width: 100%;
+  }
+}
+
+.artist-frame-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #2A2420;
+  font-family: var(--font-artist-dm), 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: #2A2420;
+}
+
+.artist-frame-logo {
+  display: block;
+  height: 32px;
+  width: auto;
+}
+
+.artist-frame-photo-wrap {
+  position: relative;
+  padding: 0 7px 7px 0;
+}
+
+.artist-frame-offset {
+  position: absolute;
+  top: 7px;
+  right: 0;
+  bottom: 0;
+  left: 7px;
+  background: #F34B21;
+}
+
+.artist-frame-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #ECE3D5;
+}
+
+.artist-frame-footer {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #2A2420;
+  font-family: var(--font-artist-dm), 'DM Sans', sans-serif;
+  font-size: 12px;
+  color: #2A2420;
+  text-align: center;
+}

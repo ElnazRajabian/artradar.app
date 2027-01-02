@@ -4,6 +4,7 @@ import { createPublicDataClient } from '@/lib/supabase/server'
 import type { MapGallery, MapEvent } from '@/components/map/MapView'
 import type { Event, EventType, Gallery, NewsPost, Collaboration, CollaborationCategory, CollaborationAttachment, CollaborationRegion, Artist } from '@/types'
 import { isPublicArtist } from '@/lib/artists/visibility'
+import { PREVIEW_REAL_ARTISTS, getPreviewArtistBySlug, isSampleArtistId } from '@/lib/artists/preview-real-artists'
 
 const PUBLIC_REVALIDATE_SECONDS = 60
 
@@ -73,7 +74,12 @@ export const getEventBySlug = cache(async (slug: string) => {
 
 export const getArtistBySlug = cache(async (slug: string) => {
   const supabase = await createPublicDataClient()
+  if (PREVIEW_REAL_ARTISTS) {
+    const preview = getPreviewArtistBySlug(slug)
+    if (preview) return preview
+  }
   const { data } = await supabase.from('artists').select('*').eq('slug', slug).single()
+  if (PREVIEW_REAL_ARTISTS && data && isSampleArtistId((data as Artist).id)) return null
   return isPublicArtist(data as Artist | null) ? data : null
 })
 
@@ -88,6 +94,9 @@ export const getNewsBySlug = cache(async (slug: string) => {
   const row = data as NewsPost & { related_collaboration?: Collaboration | null }
   if (row.related_collaboration) {
     row.related_collaboration = normalizeCollaborationRow(row.related_collaboration)
+  }
+  if (PREVIEW_REAL_ARTISTS && row.related_artist && isSampleArtistId(row.related_artist.id)) {
+    row.related_artist = undefined
   }
   return row
 })
@@ -245,18 +254,20 @@ export async function fetchFilteredEvents(params: {
   const supabase = await createPublicDataClient()
   const now = new Date().toISOString()
 
+  const status = params.status || 'upcoming'
+
   let query = supabase
     .from('events')
     .select('*, gallery:galleries(id, name, slug, area)')
-    .order('start_date')
+    .order('start_date', { ascending: status !== 'past' })
 
-  const status = params.status || 'upcoming'
   if (status === 'upcoming') {
     query = query.gte('start_date', now)
   } else if (status === 'active') {
     query = query.lte('start_date', now).gte('end_date', now)
   } else if (status === 'past') {
-    query = query.lt('end_date', now).order('end_date', { ascending: false })
+    // Events with no end date count as past once their start has passed.
+    query = query.or('end_date.lt.' + now + ',and(end_date.is.null,start_date.lt.' + now + ')')
   }
 
   if (params.event_type) query = query.eq('event_type', params.event_type as EventType)

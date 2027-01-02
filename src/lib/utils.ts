@@ -32,10 +32,14 @@ export function formatDate(date: string | null, formatStr = 'dd MMM yyyy'): stri
 
 export function formatDateRange(start: string | null, end: string | null): string {
   if (!start) return ''
-  if (!end) return formatDate(start)
+  if (!end) return formatDate(start, 'd MMM yyyy')
 
   const startDate = parseISO(start)
   const endDate = parseISO(end)
+
+  if (format(startDate, 'yyyy-MM-dd') === format(endDate, 'yyyy-MM-dd')) {
+    return format(startDate, 'd MMM yyyy')
+  }
 
   if (format(startDate, 'MMM yyyy') === format(endDate, 'MMM yyyy')) {
     return `${format(startDate, 'dd')}–${format(endDate, 'dd MMM yyyy')}`

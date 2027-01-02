@@ -4,6 +4,7 @@ import { createPublicDataClient } from '@/lib/supabase/server'
 import { isSpecialEventEnabled } from '@/lib/special-events'
 import { KEEP_ON_YOUR_RADAR } from '@/lib/keep-on-your-radar'
 import { KEEP_ON_YOUR_RADAR_STOPS } from '@/lib/keep-on-your-radar-stops'
+import { PREVIEW_ARTISTS, PREVIEW_REAL_ARTISTS, isSampleArtistId } from '@/lib/artists/preview-real-artists'
 
 const baseUrl = SITE_URL
 
@@ -16,15 +17,23 @@ async function fetchTableSlugs(
 ): Promise<{ slug: string; lastModified?: string }[]> {
   try {
     const supabase = await createPublicDataClient()
-    const select = table === 'artists' ? `slug, ${dateField}, approval_status` : `slug, ${dateField}`
+    const select = table === 'artists' ? `id, slug, ${dateField}, approval_status` : `slug, ${dateField}`
     const { data, error } = await supabase.from(table).select(select)
     if (error) throw error
-    return ((data || []) as unknown as { slug: string; created_at?: string; publish_date?: string; approval_status?: string }[])
+    const rows = ((data || []) as unknown as { id?: string; slug: string; created_at?: string; publish_date?: string; approval_status?: string }[])
       .filter((row) => table !== 'artists' || !row.approval_status || row.approval_status === 'approved')
+      .filter((row) => table !== 'artists' || !PREVIEW_REAL_ARTISTS || !isSampleArtistId(row.id))
       .map((row) => ({
         slug: row.slug,
         lastModified: row[dateField],
       }))
+    if (table === 'artists' && PREVIEW_REAL_ARTISTS) {
+      const slugs = new Set(rows.map((row) => row.slug))
+      for (const artist of PREVIEW_ARTISTS) {
+        if (!slugs.has(artist.slug)) rows.push({ slug: artist.slug, lastModified: artist.created_at })
+      }
+    }
+    return rows
   } catch (e) {
     console.error(`[sitemap] Failed to fetch ${table}:`, e)
     return []

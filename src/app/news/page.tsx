@@ -3,6 +3,7 @@ import { createPublicDataClient } from '@/lib/supabase/server'
 import { NewsCard } from '@/components/cards/NewsCard'
 import { EmptyState, PageHeader } from '@/components/ui/Typography'
 import type { NewsPost } from '@/types'
+import { PREVIEW_REAL_ARTISTS, isSampleArtistId } from '@/lib/artists/preview-real-artists'
 
 export const metadata: Metadata = {
   title: 'News',
@@ -28,7 +29,11 @@ export default async function NewsPage() {
     .order('publish_date', { ascending: false })
     .limit(20)
 
-  const allPosts = (posts || []) as NewsPost[]
+  const allPosts = ((posts || []) as NewsPost[]).map((post) =>
+    PREVIEW_REAL_ARTISTS && post.related_artist && isSampleArtistId(post.related_artist.id)
+      ? { ...post, related_artist: undefined }
+      : post
+  )
   const [featured, ...rest] = allPosts
 
   return (

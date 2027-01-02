@@ -14,6 +14,9 @@ import { getPlaceholderImage, formatDate, formatDateRange, isEventActive, stripH
 import { JsonLd } from '@/components/seo/JsonLd'
 import { breadcrumbSchema, eventSchema } from '@/lib/seo'
 import type { Artist, Gallery } from '@/types'
+import { EditionPhotoGallery } from '@/components/events/EditionPhotoGallery'
+import { formatEditionLabel, getArtRadarEdition } from '@/lib/art-radar-editions'
+import { PREVIEW_REAL_ARTISTS, PREVIEW_ARTISTS, PREVIEW_EDITION_05_EVENT_ID, dropSampleArtists } from '@/lib/artists/preview-real-artists'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -54,9 +57,19 @@ export default async function EventPage({ params }: Props) {
     .eq('event_id', event.id)
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const artists = ((artistLinks || []).map((r: any) => r.artist)).filter((artist: Artist | null) => artist && (!artist.approval_status || artist.approval_status === 'approved')) as Artist[]
+  let artists = ((artistLinks || []).map((r: any) => r.artist)).filter((artist: Artist | null) => artist && (!artist.approval_status || artist.approval_status === 'approved')) as Artist[]
+  if (PREVIEW_REAL_ARTISTS) {
+    artists = dropSampleArtists(artists)
+    if (event.id === PREVIEW_EDITION_05_EVENT_ID) {
+      const have = new Set(artists.map((a) => a.slug))
+      artists = [...artists, ...PREVIEW_ARTISTS.filter((a) => !have.has(a.slug))]
+    }
+  }
 
   const gallery = event.gallery as Gallery | null
+  const edition = getArtRadarEdition(event.slug)
+  const title = edition?.title ?? event.title
+  // Keep the cover image chosen in the admin dashboard.
   const imageSrc = event.image_url || getPlaceholderImage('event', event.slug)
   const active = isEventActive(event.start_date, event.end_date)
 
@@ -74,7 +87,7 @@ export default async function EventPage({ params }: Props) {
       />
       {/* Hero */}
       <div className="relative h-64 sm:h-96 overflow-hidden bg-ink-900">
-        <Image src={imageSrc} alt={event.title} fill className="object-cover opacity-80" sizes="100vw" priority />
+        <Image src={imageSrc} alt={title} fill className="object-cover opacity-80" sizes="100vw" priority />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-950/80 to-transparent" />
         <div className="absolute top-6 left-6 flex flex-wrap gap-2">
           <EventTypeBadge type={event.event_type} />
@@ -89,8 +102,13 @@ export default async function EventPage({ params }: Props) {
           {/* Main */}
           <div className="lg:col-span-2 space-y-8 min-w-0">
             <div>
+              {edition && (
+                <p className="mb-2 text-eyebrow uppercase tracking-[0.14em] font-semibold text-[#F34B21]">
+                  Art Radar · {formatEditionLabel(edition.edition)}
+                </p>
+              )}
               <h1 className="type-detail-title mb-3">
-                {event.title}
+                {title}
               </h1>
 
               <div className="flex flex-wrap gap-4 text-sm text-ink-500 mb-4">
@@ -128,6 +146,8 @@ export default async function EventPage({ params }: Props) {
                 />
               )}
             </div>
+
+            {edition && <EditionPhotoGallery photos={edition.photos} title={title} />}
 
             {/* Artists */}
             {artists.length > 0 && (

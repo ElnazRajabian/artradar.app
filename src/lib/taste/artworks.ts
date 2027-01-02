@@ -1,5 +1,6 @@
 import { createPublicDataClient } from '@/lib/supabase/server'
 import { isPublicArtist } from '@/lib/artists/visibility'
+import { PREVIEW_REAL_ARTISTS, isSampleArtistId } from '@/lib/artists/preview-real-artists'
 import type { Artist, ArtistArtwork } from '@/types'
 import { resolveArtworkStyles, tasteStyleLabel } from './styles'
 import type { TasteArtwork } from './types'
@@ -34,6 +35,7 @@ export async function fetchApprovedTasteArtworks(): Promise<TasteArtwork[]> {
   for (const row of (data || []) as ArtworkRow[]) {
     const artist = row.artist
     if (!artist || !isPublicArtist(artist) || !row.image_url) continue
+    if (PREVIEW_REAL_ARTISTS && isSampleArtistId(artist.id)) continue
     if (isPortraitUrl(row.image_url, artist.profile_image_url)) continue
     if (seenImages.has(row.image_url)) continue
     seenImages.add(row.image_url)

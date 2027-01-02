@@ -24,6 +24,7 @@ import { FaqSection } from '@/components/sections/FaqSection'
 import { SectionHeader } from '@/components/ui/Typography'
 import { SITE_DESCRIPTION } from '@/lib/seo'
 import type { Gallery, NewsPost, Artist } from '@/types'
+import { PREVIEW_REAL_ARTISTS, applyPreviewArtists, isSampleArtistId } from '@/lib/artists/preview-real-artists'
 
 export const revalidate = 60
 
@@ -120,8 +121,15 @@ async function getHomeData(params: HomeSearchParams) {
     featuredGalleries,
     galleries,
     events,
-    artists: ((artistsData || []) as Artist[]).filter((artist) => !artist.approval_status || artist.approval_status === 'approved').slice(0, 12),
-    news: (newsData || []) as NewsPost[],
+    artists: (PREVIEW_REAL_ARTISTS
+      ? applyPreviewArtists(((artistsData || []) as Artist[]).filter((artist) => !artist.approval_status || artist.approval_status === 'approved'))
+      : ((artistsData || []) as Artist[]).filter((artist) => !artist.approval_status || artist.approval_status === 'approved')
+    ).slice(0, 12) as Artist[],
+    news: ((newsData || []) as NewsPost[]).map((post) =>
+      PREVIEW_REAL_ARTISTS && post.related_artist && isSampleArtistId(post.related_artist.id)
+        ? { ...post, related_artist: undefined }
+        : post
+    ),
     mapGalleries,
     mapEvents,
     supabaseError,
