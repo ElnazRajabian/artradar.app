@@ -44,6 +44,7 @@ export interface Artist {
   slug: string
   nationality: string | null
   city: string | null
+  country_of_residence?: string | null
   bio: string | null
   website: string | null
   instagram: string | null
@@ -74,6 +75,10 @@ export interface ArtistArtwork {
   created_at: string
   /** Optional taste style. Present only after supabase/add-artwork-style.sql is applied. */
   style?: string | null
+  /** Optional artwork price. Present only after supabase/add-artwork-price.sql is applied. */
+  price?: number | null
+  /** Currency for price: AED or USD. */
+  price_currency?: string | null
 }
 
 export interface Event {

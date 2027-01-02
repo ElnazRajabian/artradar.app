@@ -118,7 +118,7 @@ export default async function ArtistPage({ params }: Props) {
                   )}
                 </div>
                 <p className="text-sm text-ink-500">
-                  {[artist.nationality, artist.city].filter(Boolean).join(' · ')}
+                  {[artist.nationality, artist.city, artist.country_of_residence].filter(Boolean).join(' · ')}
                 </p>
               </div>
 
