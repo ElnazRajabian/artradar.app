@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { Globe, Instagram, CheckCircle, Users, ExternalLink } from 'lucide-react'
 import { getArtistBySlug } from '@/lib/data/queries'
@@ -11,7 +10,15 @@ import { getPlaceholderImage, stripHtml } from '@/lib/utils'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { breadcrumbSchema, personSchema } from '@/lib/seo'
 import { ArtworkGallery } from '@/components/artists/ArtworkGallery'
+import { ArtistPhotoFrame } from '@/components/artists/ArtistBrandTemplate'
 import type { Gallery, Event, ArtistArtwork } from '@/types'
+import {
+  PREVIEW_REAL_ARTISTS,
+  PREVIEW_ARTISTS,
+  PREVIEW_EDITION_05_EVENT_ID,
+  getPreviewArtworks,
+  dropSampleArtists,
+} from '@/lib/artists/preview-real-artists'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -56,10 +63,24 @@ export default async function ArtistPage({ params }: Props) {
   ])
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const galleries = ((galleryLinks.data || []).map((r: any) => r.gallery)) as Gallery[]
+  const galleries = ((galleryLinks.data || []).map((r: any) => r.gallery)).filter(Boolean) as Gallery[]
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const events = ((eventLinks.data || []).map((r: any) => r.event)) as Event[]
-  const artworks = (artworksRes.data || []) as ArtistArtwork[]
+  const events: Event[] = ((eventLinks.data || []).map((r: any) => r.event)).filter(Boolean) as Event[]
+  const isPreviewArtist = PREVIEW_REAL_ARTISTS && PREVIEW_ARTISTS.some((a) => a.id === artist.id)
+  const artworks = (isPreviewArtist ? getPreviewArtworks(artist.id) : artworksRes.data || []) as ArtistArtwork[]
+
+  if (isPreviewArtist) {
+    const { data: ed05 } = await supabase
+      .from('events')
+      .select('*, gallery:galleries(id, name, slug)')
+      .eq('id', PREVIEW_EDITION_05_EVENT_ID)
+      .maybeSingle()
+    if (ed05) events.push(ed05 as Event)
+  }
+  if (PREVIEW_REAL_ARTISTS) {
+    const kept = dropSampleArtists(galleries)
+    galleries.splice(0, galleries.length, ...kept)
+  }
 
   const imageSrc = artist.profile_image_url || getPlaceholderImage('artist', artist.slug)
 
@@ -80,13 +101,11 @@ export default async function ArtistPage({ params }: Props) {
           {/* Sidebar */}
           <div className="lg:col-span-1">
             <div className="sticky top-24 space-y-5">
-              <div className="relative w-full aspect-square rounded-lg overflow-hidden bg-ink-100 max-w-xs mx-auto lg:max-w-full">
-                <Image src={imageSrc} alt={artist.name} fill className="object-cover object-top" sizes="(max-width: 1024px) 50vw, 25vw" />
-              </div>
+              <ArtistPhotoFrame name={artist.name} imageSrc={imageSrc} />
 
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <h1 className="type-h1">{artist.name}</h1>
+                  <h1 className="type-h1 max-w-full lg:text-[2.5rem]">{artist.name}</h1>
                   {artist.is_verified && <CheckCircle size={18} className="text-blue-500" />}
                 </div>
                 <div className="flex flex-wrap gap-1.5 mb-3">

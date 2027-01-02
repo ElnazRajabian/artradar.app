@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { createPublicDataClient } from '@/lib/supabase/server'
-import { ArtistCard } from '@/components/cards/ArtistCard'
+import { ArtistCover } from '@/components/artists/ArtistBrandTemplate'
 import { EmptyState, PageHeader } from '@/components/ui/Typography'
 import { filterPublicArtists } from '@/lib/artists/visibility'
 import type { Artist } from '@/types'
+import { PREVIEW_REAL_ARTISTS, applyPreviewArtists } from '@/lib/artists/preview-real-artists'
 
 export const metadata: Metadata = {
   title: 'Artists',
@@ -28,11 +29,13 @@ export default async function ArtistsPage({ searchParams }: Props) {
   const supabase = await createPublicDataClient()
 
   let query = supabase.from('artists').select('*').order('name')
-  if (params.q) {
+  if (params.q && !PREVIEW_REAL_ARTISTS) {
     query = query.ilike('name', `%${params.q}%`)
   }
   const { data: artistsData } = await query
-  const artists = filterPublicArtists((artistsData || []) as Artist[])
+  const artists = PREVIEW_REAL_ARTISTS
+    ? (applyPreviewArtists(filterPublicArtists((artistsData || []) as Artist[]), params.q) as Artist[])
+    : filterPublicArtists((artistsData || []) as Artist[])
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 w-full min-w-0">
@@ -62,7 +65,9 @@ export default async function ArtistsPage({ searchParams }: Props) {
       {artists.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {artists.map((artist) => (
-            <ArtistCard key={artist.id} artist={artist} />
+            <Link key={artist.id} href={`/artists/${artist.slug}`} className="artist-cover-link block" aria-label={artist.name}>
+              <ArtistCover name={artist.name} />
+            </Link>
           ))}
         </div>
       ) : (

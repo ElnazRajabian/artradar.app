@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server'
 import { createPublicDataClient } from '@/lib/supabase/server'
 import { CHATBOT_SYSTEM_PROMPT } from '@/lib/chat/systemPrompt'
+import {
+  PREVIEW_ARTISTS,
+  PREVIEW_REAL_ARTISTS,
+  applyPreviewArtists,
+  isSampleArtistId,
+} from '@/lib/artists/preview-real-artists'
 
 export const runtime = 'nodejs'
 
@@ -78,6 +84,14 @@ async function retrieveRagContext(query: string) {
   for (const m of matchRows) {
     const doc = docMap.get(m.document_id)
     if (!doc) continue
+    if (PREVIEW_REAL_ARTISTS && doc.url?.startsWith('/artists/')) {
+      const slug = doc.url.replace('/artists/', '').split(/[?#]/)[0]
+      const preview = PREVIEW_ARTISTS.find((artist) => artist.slug === slug)
+      if (!preview) {
+        const { data: listed } = await supabase.from('artists').select('id').eq('slug', slug).maybeSingle()
+        if (!listed || isSampleArtistId(listed.id)) continue
+      }
+    }
     const key = doc.id
     const title = doc.title
     const url = doc.url || undefined
@@ -187,7 +201,14 @@ async function retrieveSupabaseContext(query: string) {
     })
   }
 
-  for (const a of (artistsRes.data || []).filter((artist) => !artist.approval_status || artist.approval_status === 'approved')) {
+  const approvedArtists = (artistsRes.data || []).filter((artist) => !artist.approval_status || artist.approval_status === 'approved')
+  const listedArtists = PREVIEW_REAL_ARTISTS
+    ? applyPreviewArtists(approvedArtists, wantsCollaborationList ? undefined : q).filter(
+        (artist) => !wantsCollaborationList || artist.open_to_collaboration
+      )
+    : approvedArtists
+
+  for (const a of listedArtists) {
     items.push({
       title: `Artist: ${a.name}`,
       url: `/artists/${a.slug}`,

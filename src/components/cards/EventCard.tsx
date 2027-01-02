@@ -5,6 +5,8 @@ import type { Event } from '@/types'
 import { cn, formatDateRange, getPlaceholderImage, isEventActive } from '@/lib/utils'
 import { EventTypeBadge } from '@/components/ui/EventTypeBadge'
 import { Badge } from '@/components/ui/Badge'
+import { EditionPhotoStrip } from '@/components/events/EditionPhotoStrip'
+import { formatEditionLabel, getArtRadarEdition } from '@/lib/art-radar-editions'
 
 interface EventCardProps {
   event: Event
@@ -15,6 +17,9 @@ interface EventCardProps {
 }
 
 export function EventCard({ event, className, variant = 'default', showArtists, showButton }: EventCardProps) {
+  const edition = getArtRadarEdition(event.slug)
+  const title = edition?.title ?? event.title
+  // Keep the cover image chosen in the admin dashboard.
   const imageSrc = event.image_url || getPlaceholderImage('event', event.slug)
   const active = isEventActive(event.start_date, event.end_date)
 
@@ -22,12 +27,12 @@ export function EventCard({ event, className, variant = 'default', showArtists, 
     return (
       <Link href={`/events/${event.slug}`} className={cn('group flex gap-3 items-start', className)}>
         <div className="relative w-20 h-16 rounded overflow-hidden shrink-0 bg-ink-100">
-          <Image src={imageSrc} alt={event.title} fill className="object-cover" sizes="80px" />
+          <Image src={imageSrc} alt={title} fill className="object-cover" sizes="80px" />
         </div>
         <div className="flex-1 min-w-0">
           <EventTypeBadge type={event.event_type} size="sm" className="mb-1" />
           <h4 className="text-sm font-medium text-ink-900 group-hover:text-gold-600 transition-colors line-clamp-2 leading-tight">
-            {event.title}
+            {title}
           </h4>
           <p className="text-xs text-ink-500 mt-0.5">
             {formatDateRange(event.start_date, event.end_date)}
@@ -48,7 +53,7 @@ export function EventCard({ event, className, variant = 'default', showArtists, 
         <div className="relative overflow-hidden bg-ink-100" style={{ height: variant === 'featured' ? '260px' : '200px' }}>
           <Image
             src={imageSrc}
-            alt={event.title}
+            alt={title}
             fill
             className="object-cover transition-transform duration-500 group-hover:scale-105"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -71,12 +76,22 @@ export function EventCard({ event, className, variant = 'default', showArtists, 
 
         {/* Content */}
         <div className="p-4 flex-1 flex flex-col gap-2">
+          {edition && (
+            <p className="text-eyebrow uppercase tracking-[0.14em] font-semibold text-[#F34B21]">
+              {formatEditionLabel(edition.edition)}
+            </p>
+          )}
+
           <h3 className={cn(
             'type-card-title group-hover:text-gold-600 transition-colors line-clamp-2',
             variant === 'featured' && 'text-h3'
           )}>
-            {event.title}
+            {title}
           </h3>
+
+          {edition && (
+            <p className="text-sm text-ink-600 line-clamp-3">{edition.summary}</p>
+          )}
 
           {event.gallery && (
             <p className="text-sm text-ink-500 line-clamp-1">{event.gallery.name}</p>
@@ -102,6 +117,10 @@ export function EventCard({ event, className, variant = 'default', showArtists, 
               </div>
             )}
           </div>
+
+          {edition && edition.photos.length > 2 && (
+            <EditionPhotoStrip photos={edition.photos.slice(1)} className="pt-1" />
+          )}
 
           {showButton && (
             <span className="mt-3 inline-flex items-center justify-center gap-2 rounded border border-gold-400 bg-gold-50 px-4 py-2 text-sm font-medium text-gold-800 transition-colors group-hover:border-gold-500 group-hover:bg-gold-100">

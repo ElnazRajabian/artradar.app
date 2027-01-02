@@ -12,6 +12,7 @@ import { getPlaceholderImage, isEventActive, isEventUpcoming, stripHtml } from '
 import { JsonLd } from '@/components/seo/JsonLd'
 import { breadcrumbSchema, gallerySchema } from '@/lib/seo'
 import type { Event, Artist } from '@/types'
+import { PREVIEW_REAL_ARTISTS, dropSampleArtists } from '@/lib/artists/preview-real-artists'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -68,7 +69,8 @@ export default async function GalleryProfilePage({ params }: Props) {
 
   const events = (eventsRes.data || []) as Event[]
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const artists = ((artistsRes.data || []).map((r: any) => r.artist)).filter((artist: Artist | null) => artist && (!artist.approval_status || artist.approval_status === 'approved')) as Artist[]
+  let artists = ((artistsRes.data || []).map((r: any) => r.artist)).filter((artist: Artist | null) => artist && (!artist.approval_status || artist.approval_status === 'approved')) as Artist[]
+  if (PREVIEW_REAL_ARTISTS) artists = dropSampleArtists(artists)
 
   const liveEvents = events.filter((e) => isEventActive(e.start_date, e.end_date))
   const upcomingEvents = events.filter((e) => isEventUpcoming(e.start_date))
